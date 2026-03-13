@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}View Records - Hospital Blockchain{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2>
+                {% if record_type == 'reports' %}
+                <i class="fas fa-file-medical me-2"></i>Medical Reports
+                {% elif record_type == 'tests' %}
+                <i class="fas fa-vial me-2"></i>Test Results
+                {% elif record_type == 'vaccinations' %}
+                <i class="fas fa-syringe me-2"></i>Vaccination Records
+                {% else %}
+                <i class="fas fa-notes-medical me-2"></i>General Records
+                {% endif %}
+            </h2>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group">
+                <a href="{{ url_for('view_records', type='reports') }}" 
+                   class="btn btn-{% if record_type == 'reports' %}primary{% else %}outline-primary{% endif %}">
+                    Reports
+                </a>
+                <a href="{{ url_for('view_records', type='tests') }}" 
+                   class="btn btn-{% if record_type == 'tests' %}success{% else %}outline-success{% endif %}">
+                    Tests
+                </a>
+                <a href="{{ url_for('view_records', type='vaccinations') }}" 
+                   class="btn btn-{% if record_type == 'vaccinations' %}warning{% else %}outline-warning{% endif %}">
+                    Vaccinations
+                </a>
+                <a href="{{ url_for('view_records', type='general') }}" 
+                   class="btn btn-{% if record_type == 'general' %}info{% else %}outline-info{% endif %}">
+                    General
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if records %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient ID</th>
+                            <th>Patient Name</th>
+                            {% if record_type == 'reports' %}
+                            <th>Report Type</th>
+                            <th>Doctor</th>
+                            <th>Diagnosis</th>
+                            {% elif record_type == 'tests' %}
+                            <th>Test Name</th>
+                            <th>Result</th>
+                            <th>Normal Range</th>
+                            {% elif record_type == 'vaccinations' %}
+                            <th>Vaccine</th>
+                            <th>Dose</th>
+                            <th>Batch No.</th>
+                            {% else %}
+                            <th>Record Type</th>
+                            <th>Details</th>
+                            {% endif %}
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record.id }}</td>
+                            <td><strong>{{ record.patient_id }}</strong></td>
+                            <td>{{ record.patient_name }}</td>
+                            {% if record_type == 'reports' %}
+                            <td><span class="badge bg-primary">{{ record.report_type }}</span></td>
+                            <td>{{ record.doctor_name }}</td>
+                            <td>{{ record.diagnosis[:50] }}...</td>
+                            {% elif record_type == 'tests' %}
+                            <td><span class="badge bg-success">{{ record.test_name }}</span></td>
+                            <td>{{ record.test_result }}</td>
+                            <td>{{ record.normal_range }}</td>
+                            {% elif record_type == 'vaccinations' %}
+                            <td><span class="badge bg-warning text-dark">{{ record.vaccine_name }}</span></td>
+                            <td>{{ record.dose_number }}</td>
+                            <td>{{ record.batch_number }}</td>
+                            {% else %}
+                            <td><span class="badge bg-info">{{ record.record_type }}</span></td>
+                            <td>{{ record.record_data[:50] }}...</td>
+                            {% endif %}
+                            <td><small>{{ record.timestamp }}</small></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle fa-2x mb-3"></i>
+        <h5>No records found</h5>
+        <p class="mb-0">There are no {{ record_type }} stored on the blockchain yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

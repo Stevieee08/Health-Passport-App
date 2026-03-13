@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}View Health Passport{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-passport me-2"></i>Health Passport Details</h2>
+            <p class="text-muted">{{ passport.schema_name }}</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('patient_generate_qr', passport_id=passport.id) }}" class="btn btn-success me-2">
+                <i class="fas fa-qrcode me-2"></i>Generate QR Code
+            </a>
+            <a href="{{ url_for('patient_my_passports') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Passport Info -->
+            <div class="card mb-4">
+                <div class="card-header bg-{{ 'success' if passport.verification_status == 'passed' else 'danger' }} text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            {% if passport.verification_status == 'passed' %}
+                            <i class="fas fa-check-circle me-2"></i>Verified Health Passport
+                            {% else %}
+                            <i class="fas fa-times-circle me-2"></i>Unverified Health Passport
+                            {% endif %}
+                        </h5>
+                        <span class="badge bg-light text-dark">{{ passport.schema_name }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Patient ID:</strong><br>
+                            <span class="fs-5">{{ passport.patient_id }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Issued On:</strong><br>
+                            <span>{{ passport.issued_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="mb-3">
+                        <strong>Cryptographic Key:</strong><br>
+                        <code class="bg-light p-2 d-block rounded" style="word-break: break-all;">
+                            {{ passport.cryptographic_key }}
+                        </code>
+                        <button class="btn btn-sm btn-outline-primary mt-2" onclick="copyToClipboard('{{ passport.cryptographic_key }}')">
+                            <i class="fas fa-copy me-1"></i>Copy Key
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Verification Details -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-clipboard-check me-2"></i>Verification Details</h5>
+                </div>
+                <div class="card-body">
+                    {% for key, detail in verification_details.items() %}
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-{{ 'success' if detail.status == 'passed' else 'danger' }} me-2">
+                                {% if detail.status == 'passed' %}
+                                <i class="fas fa-check"></i>
+                                {% else %}
+                                <i class="fas fa-times"></i>
+                                {% endif %}
+                            </span>
+                            <strong>{{ key | title }}</strong>
+                        </div>
+                        <p class="text-muted mb-0">{{ detail.message }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Passport Data -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-database me-2"></i>Health Data</h5>
+                </div>
+                <div class="card-body">
+                    {% if passport_data.vaccinations %}
+                    <h6 class="text-primary"><i class="fas fa-syringe me-2"></i>Vaccinations</h6>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Vaccine</th>
+                                    <th>Dose</th>
+                                    <th>Date</th>
+                                    <th>Batch</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for v in passport_data.vaccinations %}
+                                <tr>
+                                    <td>{{ v.vaccine_name }}</td>
+                                    <td>{{ v.dose_number }}</td>
+                                    <td>{{ v.timestamp }}</td>
+                                    <td>{{ v.batch_number }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                    
+                    {% if passport_data.tests %}
+                    <h6 class="text-success"><i class="fas fa-vial me-2"></i>Test Results</h6>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Test</th>
+                                    <th>Result</th>
+                                    <th>Normal Range</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in passport_data.tests %}
+                                <tr>
+                                    <td>{{ t.test_name }}</td>
+                                    <td>{{ t.test_result }}</td>
+                                    <td>{{ t.normal_range }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if t.severity == 'normal' else 'warning' if t.severity == 'need_attention' else 'danger' }}">
+                                            {{ t.severity }}
+                                        </span>
+                                    </td>
+                                    <td>{{ t.timestamp }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                    
+                    {% if passport_data.reports %}
+                    <h6 class="text-info"><i class="fas fa-file-medical me-2"></i>Medical Reports</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Report Type</th>
+                                    <th>Diagnosis</th>
+                                    <th>Severity</th>
+                                    <th>Doctor</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in passport_data.reports %}
+                                <tr>
+                                    <td>{{ r.report_type }}</td>
+                                    <td>{{ r.diagnosis[:50] }}...</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if r.severity == 'normal' else 'warning' if r.severity == 'need_attention' else 'danger' }}">
+                                            {{ r.severity }}
+                                        </span>
+                                    </td>
+                                    <td>{{ r.doctor_name }}</td>
+                                    <td>{{ r.timestamp }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- QR Code Preview -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="fas fa-qrcode me-2"></i>Quick Share</h6>
+                </div>
+                <div class="card-body text-center">
+                    <a href="{{ url_for('patient_generate_qr', passport_id=passport.id) }}" 
+                       class="btn btn-lg btn-success w-100">
+                        <i class="fas fa-qrcode fa-3x d-block mb-2"></i>
+                        Generate QR Code
+                    </a>
+                    <p class="text-muted mt-2 small">
+                        Generate a QR code to share with verifiers
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Status Card -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Passport Status</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-{{ 'success' if passport.is_active else 'danger' }} me-2"></i>
+                            Status: {{ 'Active' if passport.is_active else 'Inactive' }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-shield-alt text-{{ 'success' if passport.verification_status == 'passed' else 'danger' }} me-2"></i>
+                            Verification: {{ passport.verification_status | title }}
+                        </li>
+                        <li>
+                            <i class="fas fa-link text-info me-2"></i>
+                            Blockchain: Recorded
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        alert('Cryptographic key copied to clipboard!');
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Vaccination - Hospital Blockchain{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="fas fa-syringe me-2"></i>Add Vaccination Record</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('add_vaccination') }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="patient_id" class="form-label">Patient ID *</label>
+                                <input type="text" class="form-control" id="patient_id" 
+                                       name="patient_id" required placeholder="e.g., PAT001">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="patient_name" class="form-label">Patient Name *</label>
+                                <input type="text" class="form-control" id="patient_name" 
+                                       name="patient_name" required placeholder="Full name">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="vaccine_name" class="form-label">Vaccine Name *</label>
+                                <select class="form-select" id="vaccine_name" name="vaccine_name" required>
+                                    <option value="">Select Vaccine</option>
+                                    <option value="COVID-19 (Covishield)">COVID-19 (Covishield)</option>
+                                    <option value="COVID-19 (Covaxin)">COVID-19 (Covaxin)</option>
+                                    <option value="COVID-19 (Pfizer)">COVID-19 (Pfizer)</option>
+                                    <option value="COVID-19 (Moderna)">COVID-19 (Moderna)</option>
+                                    <option value="Influenza (Flu)">Influenza (Flu)</option>
+                                    <option value="Hepatitis A">Hepatitis A</option>
+                                    <option value="Hepatitis B">Hepatitis B</option>
+                                    <option value="Typhoid">Typhoid</option>
+                                    <option value="MMR">MMR</option>
+                                    <option value="Tetanus">Tetanus</option>
+                                    <option value="Polio">Polio</option>
+                                    <option value="BCG">BCG</option>
+                                    <option value="DPT">DPT</option>
+                                    <option value="HPV">HPV</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="batch_number" class="form-label">Batch Number *</label>
+                                <input type="text" class="form-control" id="batch_number" 
+                                       name="batch_number" required placeholder="e.g., BTH2024001">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="dose_number" class="form-label">Dose Number *</label>
+                                <select class="form-select" id="dose_number" name="dose_number" required>
+                                    <option value="">Select Dose</option>
+                                    <option value="1st Dose">1st Dose</option>
+                                    <option value="2nd Dose">2nd Dose</option>
+                                    <option value="3rd Dose (Booster)">3rd Dose (Booster)</option>
+                                    <option value="4th Dose (Booster 2)">4th Dose (Booster 2)</option>
+                                    <option value="Single Dose">Single Dose</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="next_due_date" class="form-label">Next Due Date</label>
+                                <input type="date" class="form-control" id="next_due_date" 
+                                       name="next_due_date">
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            This data will be permanently stored on the blockchain and cannot be modified.
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save me-2"></i>Save to Blockchain
+                            </button>
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

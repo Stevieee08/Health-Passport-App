@@ -1,0 +1,435 @@
+{% extends 'base.html' %} {% block title %}Edit Schema - Government Portal{%
+endblock %} {% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-10">
+      <div class="card shadow">
+        <div class="card-header bg-warning text-dark">
+          <h4 class="mb-0">
+            <i class="fas fa-edit me-2"></i>Edit Schema: {{ schema.schema_name
+            }}
+          </h4>
+        </div>
+        <div class="card-body p-4">
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            Editing a schema will create a new version. Previous versions are
+            preserved in the blockchain.
+          </div>
+
+          <!-- Schema Info Card -->
+          <div class="card bg-light mb-4">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3">
+                  <strong>Schema ID:</strong><br />
+                  <code>{{ schema.schema_id }}</code>
+                </div>
+                <div class="col-md-3">
+                  <strong>Schema Type:</strong><br />
+                  <span
+                    class="badge bg-{{ 'warning' if schema.schema_type == 'vaccination' else 'success' if schema.schema_type == 'test_result' else 'primary' if schema.schema_type == 'medical_report' else 'secondary' }}"
+                  >
+                    {{ schema.schema_type | replace('_', ' ') | title }}
+                  </span>
+                </div>
+                <div class="col-md-3">
+                  <strong>Current Version:</strong><br />
+                  v{{ schema.version }}
+                </div>
+                <div class="col-md-3">
+                  <strong>Status:</strong><br />
+                  <span
+                    class="badge bg-{{ 'success' if schema.is_active else 'danger' }}"
+                  >
+                    {{ 'Active' if schema.is_active else 'Inactive' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form
+            method="POST"
+            action="{{ url_for('gov_edit_schema', schema_id=schema.schema_id) }}"
+            id="schemaForm"
+          >
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="schema_name" class="form-label"
+                  >Schema Name *</label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="schema_name"
+                  name="schema_name"
+                  required
+                  value="{{ schema.schema_name }}"
+                />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="description" class="form-label">Description</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="description"
+                  name="description"
+                  value="{{ schema.description }}"
+                />
+              </div>
+            </div>
+
+            <hr />
+
+            <!-- Available Fields from Default Schema -->
+            <div class="card bg-light mb-4">
+              <div class="card-header">
+                <h6 class="mb-0">
+                  <i class="fas fa-check-square me-2"></i>
+                  Available Fields for {{ schema.schema_type | replace('_', ' ')
+                  | title }}
+                </h6>
+              </div>
+              <div class="card-body">
+                <p class="text-muted small">
+                  Check additional fields to add or uncheck to remove. Required
+                  base fields are always included.
+                </p>
+                <div id="availableFieldsList" class="row">
+                  <!-- Will be populated by JavaScript -->
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>Schema Fields
+              </h5>
+              <button
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                onclick="addEmptyField()"
+              >
+                <i class="fas fa-plus me-1"></i>Add Custom Field
+              </button>
+            </div>
+
+            <div id="fieldsContainer">
+              <!-- Fields will be loaded here -->
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+              <button type="submit" class="btn btn-warning">
+                <i class="fas fa-save me-2"></i>Update Schema (Create New
+                Version)
+              </button>
+              <a href="{{ url_for('gov_schemas') }}" class="btn btn-secondary">
+                <i class="fas fa-times me-2"></i>Cancel
+              </a>
+              <a
+                href="{{ url_for('gov_schema_history', schema_id=schema.schema_id) }}"
+                class="btn btn-info"
+              >
+                <i class="fas fa-history me-2"></i>View History
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Field Template -->
+<template id="fieldTemplate">
+  <div class="card mb-3 field-card">
+    <div class="card-body">
+      <div class="row align-items-center">
+        <div class="col-md-3">
+          <label class="form-label">Field Name *</label>
+          <input
+            type="text"
+            class="form-control field-name"
+            name="field_name[]"
+            required
+            placeholder="e.g., patient_name"
+          />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Type</label>
+          <select class="form-select field-type" name="field_type[]">
+            <option value="string">String</option>
+            <option value="number">Number</option>
+            <option value="boolean">Boolean</option>
+            <option value="date">Date</option>
+            <option value="timestamp">Timestamp</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Description</label>
+          <input
+            type="text"
+            class="form-control field-description"
+            name="field_description[]"
+            placeholder="Field description"
+          />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Required</label>
+          <div class="form-check">
+            <input
+              class="form-check-input field-required"
+              type="checkbox"
+              name="field_required[]"
+              value=""
+            />
+            <label class="form-check-label">Yes</label>
+          </div>
+        </div>
+        <div class="col-md-2 text-end">
+          <label class="form-label">&nbsp;</label>
+          <button type="button" class="btn btn-danger d-block remove-field-btn">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  let fieldIndex = 0;
+  const schemaType = "{{ schema.schema_type }}";
+  const existingFields = {{ schema.required_fields | tojson }};
+  let availableFields = [];
+  let currentFieldNames = new Set();
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+      loadAvailableFields();
+  });
+
+  // Load available fields for this schema type
+  function loadAvailableFields() {
+      fetch(`/government/schemas/get_fields/${schemaType}`)
+          .then(response => response.json())
+          .then(data => {
+              if (data.success) {
+                  availableFields = data.fields;
+                  renderAvailableFieldsCheckboxes();
+                  loadExistingFields();
+              }
+          })
+          .catch(error => {
+              console.error('Error loading available fields:', error);
+              // Still load existing fields even if default fields fail to load
+              loadExistingFields();
+          });
+  }
+
+  // Render available fields as checkboxes
+  function renderAvailableFieldsCheckboxes() {
+      const container = document.getElementById('availableFieldsList');
+      container.innerHTML = '';
+
+      // Get existing field names
+      const existingFieldNames = existingFields.map(f => f.field_name);
+
+      availableFields.forEach((field, index) => {
+          const fieldId = `available_field_${index}`;
+          const isExisting = existingFieldNames.includes(field.field_name);
+          const isBaseRequired = field.required && (field.field_name === 'patient_id' || field.field_name === 'patient_name');
+
+          const fieldHtml = `
+              <div class="col-md-4 mb-2">
+                  <div class="form-check">
+                      <input class="form-check-input" type="checkbox"
+                             id="${fieldId}"
+                             data-field-index="${index}"
+                             ${isExisting ? 'checked' : ''}
+                             ${isBaseRequired ? 'disabled' : ''}
+                             onchange="toggleAvailableField(${index}, this.checked)">
+                      <label class="form-check-label" for="${fieldId}">
+                          <strong>${field.field_name}</strong>
+                          ${field.required ? '<span class="badge bg-danger ms-1">Required</span>' : ''}
+                          ${isExisting ? '<span class="badge bg-success ms-1">Included</span>' : ''}
+                          <br>
+                          <small class="text-muted">${field.description || ''}</small>
+                      </label>
+                  </div>
+              </div>
+          `;
+          container.insertAdjacentHTML('beforeend', fieldHtml);
+      });
+  }
+
+  // Toggle available field
+  function toggleAvailableField(index, isChecked) {
+      const field = availableFields[index];
+
+      if (isChecked) {
+          // Check if field already exists
+          if (!currentFieldNames.has(field.field_name)) {
+              addFieldFromData(field);
+          }
+      } else {
+          // Remove field
+          removeFieldByName(field.field_name);
+      }
+  }
+
+  // Load existing fields from schema
+  function loadExistingFields() {
+      existingFields.forEach(function(field) {
+          addFieldFromData(field);
+      });
+  }
+
+  // Add field from data object
+  function addFieldFromData(field) {
+      const container = document.getElementById('fieldsContainer');
+      const template = document.getElementById('fieldTemplate');
+      const clone = template.content.cloneNode(true);
+
+      const card = clone.querySelector('.field-card');
+      card.dataset.fieldIndex = fieldIndex;
+      card.dataset.fieldName = field.field_name;
+
+      // Set values
+      const nameInput = clone.querySelector('.field-name');
+      nameInput.value = field.field_name;
+
+      // Check if it's a base required field
+      const isBaseRequired = field.field_name === 'patient_id' || field.field_name === 'patient_name';
+      if (isBaseRequired) {
+          nameInput.readOnly = true;
+          nameInput.classList.add('bg-light');
+          card.classList.add('border-secondary');
+      }
+
+      clone.querySelector('.field-type').value = field.field_type || 'string';
+      clone.querySelector('.field-description').value = field.description || '';
+
+      const requiredCheckbox = clone.querySelector('.field-required');
+      requiredCheckbox.value = fieldIndex;
+      requiredCheckbox.checked = field.required !== false;
+
+      // Remove handler
+      const removeBtn = clone.querySelector('.remove-field-btn');
+      if (isBaseRequired) {
+          removeBtn.disabled = true;
+          removeBtn.classList.add('btn-secondary');
+          removeBtn.classList.remove('btn-danger');
+      } else {
+          removeBtn.onclick = function() {
+              removeFieldWithCheckbox(field.field_name);
+          };
+      }
+
+      container.appendChild(clone);
+      currentFieldNames.add(field.field_name);
+      fieldIndex++;
+  }
+
+  // Add empty custom field
+  function addEmptyField() {
+      const container = document.getElementById('fieldsContainer');
+      const template = document.getElementById('fieldTemplate');
+      const clone = template.content.cloneNode(true);
+
+      const card = clone.querySelector('.field-card');
+      card.dataset.fieldIndex = fieldIndex;
+      card.classList.add('border-primary');
+
+      const requiredCheckbox = clone.querySelector('.field-required');
+      requiredCheckbox.value = fieldIndex;
+
+      clone.querySelector('.remove-field-btn').onclick = function() {
+          card.remove();
+      };
+
+      container.appendChild(clone);
+      fieldIndex++;
+  }
+
+  // Remove field and uncheck corresponding checkbox
+  function removeFieldWithCheckbox(fieldName) {
+      // Remove from form
+      removeFieldByName(fieldName);
+
+      // Uncheck corresponding checkbox
+      const fieldIdx = availableFields.findIndex(f => f.field_name === fieldName);
+      if (fieldIdx !== -1) {
+          const checkbox = document.getElementById(`available_field_${fieldIdx}`);
+          if (checkbox) {
+              checkbox.checked = false;
+          }
+      }
+  }
+
+  // Remove field by name
+  function removeFieldByName(fieldName) {
+      const cards = document.querySelectorAll('.field-card');
+      cards.forEach(card => {
+          if (card.dataset.fieldName === fieldName) {
+              card.remove();
+          }
+      });
+      currentFieldNames.delete(fieldName);
+  }
+
+  // Form validation
+  document.getElementById('schemaForm').addEventListener('submit', function(e) {
+      const fieldsContainer = document.getElementById('fieldsContainer');
+      const fieldCards = fieldsContainer.querySelectorAll('.field-card');
+
+      if (fieldCards.length === 0) {
+          e.preventDefault();
+          alert('Please add at least one field to the schema.');
+          return;
+      }
+
+      // Check for required base fields
+      const fieldNames = [];
+      fieldCards.forEach(card => {
+          const nameInput = card.querySelector('.field-name');
+          if (nameInput && nameInput.value) {
+              fieldNames.push(nameInput.value);
+          }
+      });
+
+      if (!fieldNames.includes('patient_id') || !fieldNames.includes('patient_name')) {
+          e.preventDefault();
+          alert('patient_id and patient_name are required fields.');
+          return;
+      }
+
+      // Check for duplicates
+      const uniqueNames = new Set(fieldNames);
+      if (uniqueNames.size !== fieldNames.length) {
+          e.preventDefault();
+          alert('Duplicate field names are not allowed.');
+          return;
+      }
+  });
+</script>
+
+<style>
+  .field-card {
+    transition: all 0.3s ease;
+  }
+
+  .field-card:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .field-card.border-primary {
+    border-width: 2px;
+  }
+
+  .field-card.border-secondary {
+    background-color: #f8f9fa;
+  }
+</style>
+{% endblock %}

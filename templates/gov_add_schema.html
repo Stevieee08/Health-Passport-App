@@ -1,0 +1,637 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Schema - Government Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-11">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus me-2"></i>Add New Schema</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('gov_add_schema') }}" id="schemaForm">
+                        <!-- Basic Info -->
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="schema_type" class="form-label">Schema Type *</label>
+                                <select class="form-select" id="schema_type" name="schema_type" required onchange="onSchemaTypeChange()">
+                                    <option value="">Select Type First</option>
+                                    <option value="vaccination">Vaccination</option>
+                                    <option value="test_result">Test Result</option>
+                                    <option value="medical_report">Medical Report</option>
+                                    <option value="general">General</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="schema_id" class="form-label">Schema ID *</label>
+                                <input type="text" class="form-control" id="schema_id" 
+                                       name="schema_id" required placeholder="e.g., SCHEMA_VAC_002"
+                                       pattern="[A-Z0-9_]+" title="Use uppercase letters, numbers, and underscores only">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="schema_name" class="form-label">Schema Name *</label>
+                                <input type="text" class="form-control" id="schema_name" 
+                                       name="schema_name" required placeholder="e.g., COVID-19 Vaccination Schema">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" name="description" 
+                                      rows="2" placeholder="Brief description of this schema"></textarea>
+                        </div>
+                        
+                        <hr>
+                        
+                        <!-- Existing Schema Info -->
+                        <div id="existingSchemaInfo" class="alert alert-info d-none mb-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span id="existingSchemaMessage"></span>
+                        </div>
+                        
+                        <!-- Allowed Values Section (for test_result and medical_report) -->
+                        <div id="allowedValuesSection" class="d-none mb-4">
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0"><i class="fas fa-list-alt me-2"></i>
+                                        <span id="allowedValuesTitle">Allowed Values</span>
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted" id="allowedValuesDesc">
+                                        Select the items that will be available for selection when staff adds records.
+                                    </p>
+                                    
+                                    <!-- Search/Filter -->
+                                    <div class="mb-3">
+                                        <input type="text" class="form-control" id="allowedValuesSearch" 
+                                               placeholder="Search to filter items..." onkeyup="filterAllowedValues()">
+                                    </div>
+                                    
+                                    <!-- Items List -->
+                                    <div id="allowedValuesList" class="row" style="max-height: 400px; overflow-y: auto;">
+                                        <!-- Items will be loaded here -->
+                                    </div>
+                                    
+                                    <!-- Controls -->
+                                    <div class="mt-3 d-flex gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAllAllowedValues()">
+                                            <i class="fas fa-check-double me-1"></i>Select All
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="deselectAllAllowedValues()">
+                                            <i class="fas fa-times me-1"></i>Deselect All
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-success" onclick="addCustomAllowedValue()">
+                                            <i class="fas fa-plus me-1"></i>Add Custom
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Hidden inputs for allowed values -->
+                                    <div id="allowedValuesInputs"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Available Fields Section -->
+                        <div id="availableFieldsSection" class="d-none mb-4">
+                            <div class="card bg-light">
+                                <div class="card-header">
+                                    <h6 class="mb-0"><i class="fas fa-check-square me-2"></i>Select Fields to Include</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted small">Check the fields you want to include in this schema.</p>
+                                    <div id="availableFieldsList" class="row">
+                                        <!-- Available fields will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Selected Fields -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Schema Fields</h5>
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addEmptyField()">
+                                <i class="fas fa-plus me-1"></i>Add Custom Field
+                            </button>
+                        </div>
+                        
+                        <p class="text-muted" id="fieldsHelp">Select a schema type above to load predefined fields.</p>
+                        
+                        <div id="fieldsContainer">
+                            <!-- Fields will be added here -->
+                        </div>
+                        
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> This schema will be stored on the blockchain and can be updated but not deleted.
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+                                <i class="fas fa-save me-2"></i>Create Schema
+                            </button>
+                            <a href="{{ url_for('gov_schemas') }}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Field Template -->
+<template id="fieldTemplate">
+    <div class="card mb-3 field-card" data-field-index="">
+        <div class="card-body py-2">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <input type="text" class="form-control form-control-sm field-name" name="field_name[]" 
+                           required placeholder="Field name">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select form-select-sm field-type" name="field_type[]">
+                        <option value="string">String</option>
+                        <option value="number">Number</option>
+                        <option value="boolean">Boolean</option>
+                        <option value="date">Date</option>
+                        <option value="timestamp">Timestamp</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control form-control-sm field-description" name="field_description[]" 
+                           placeholder="Description">
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check">
+                        <input class="form-check-input field-required" type="checkbox" name="field_required[]" value="">
+                        <label class="form-check-label small">Required</label>
+                    </div>
+                </div>
+                <div class="col-md-2 text-end">
+                    <button type="button" class="btn btn-danger btn-sm remove-field-btn">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+let fieldIndex = 0;
+let availableFields = [];
+let selectedFields = new Set();
+let allowedValuesData = [];
+let selectedAllowedValues = new Set();
+let allowedValueFieldName = '';
+
+// Default allowed values
+const DEFAULT_TEST_NAMES = {{ test_names | default([]) | tojson if test_names is defined else '[]' }};
+const DEFAULT_REPORT_TYPES = {{ report_types | default([]) | tojson if report_types is defined else '[]' }};
+const DEFAULT_VACCINE_NAMES = {{ vaccine_names | default([]) | tojson if vaccine_names is defined else '[]' }};
+
+// On schema type change
+function onSchemaTypeChange() {
+    const schemaType = document.getElementById('schema_type').value;
+    
+    if (!schemaType) {
+        document.getElementById('availableFieldsSection').classList.add('d-none');
+        document.getElementById('allowedValuesSection').classList.add('d-none');
+        document.getElementById('fieldsContainer').innerHTML = '';
+        document.getElementById('fieldsHelp').classList.remove('d-none');
+        document.getElementById('submitBtn').disabled = true;
+        return;
+    }
+    
+    document.getElementById('fieldsHelp').classList.add('d-none');
+    
+    // Load fields
+    loadFieldsForType(schemaType);
+    
+    // Load allowed values for test_result and medical_report
+    if (schemaType === 'test_result' || schemaType === 'medical_report' || schemaType === 'vaccination') {
+        loadAllowedValues(schemaType);
+    } else {
+        document.getElementById('allowedValuesSection').classList.add('d-none');
+    }
+    
+    // Auto-generate schema ID
+    autoGenerateSchemaId(schemaType);
+}
+
+// Load fields for schema type
+function loadFieldsForType(schemaType) {
+    document.getElementById('availableFieldsSection').classList.remove('d-none');
+    document.getElementById('availableFieldsList').innerHTML = '<div class="col-12 text-center"><i class="fas fa-spinner fa-spin"></i> Loading fields...</div>';
+    
+    fetch(`/government/schemas/get_fields/${schemaType}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                availableFields = data.fields;
+                renderAvailableFields(data.fields);
+                
+                if (data.schema_name) {
+                    document.getElementById('existingSchemaInfo').classList.remove('d-none');
+                    document.getElementById('existingSchemaMessage').textContent = 
+                        `Existing schema found: "${data.schema_name}". Fields are pre-loaded from this schema.`;
+                } else {
+                    document.getElementById('existingSchemaInfo').classList.remove('d-none');
+                    document.getElementById('existingSchemaMessage').textContent = 
+                        `No existing schema found. Default fields are loaded.`;
+                }
+                
+                document.getElementById('submitBtn').disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading fields:', error);
+            document.getElementById('availableFieldsList').innerHTML = 
+                '<div class="col-12 text-danger">Error loading fields.</div>';
+        });
+}
+
+// Load allowed values based on schema type
+function loadAllowedValues(schemaType) {
+    const section = document.getElementById('allowedValuesSection');
+    section.classList.remove('d-none');
+    
+    let title = '';
+    let description = '';
+    let values = [];
+    
+    if (schemaType === 'test_result') {
+        title = 'Allowed Test Names';
+        description = 'Select which tests will be available for selection when staff adds test results.';
+        allowedValueFieldName = 'test_names';
+        
+        // Fetch from API or use defaults
+        fetch('/api/schema/allowed_values/test_result')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.allowed_values.test_names) {
+                    values = data.allowed_values.test_names;
+                } else {
+                    values = DEFAULT_TEST_NAMES.length > 0 ? DEFAULT_TEST_NAMES : getDefaultTestNames();
+                }
+                renderAllowedValues(values);
+            })
+            .catch(() => {
+                values = getDefaultTestNames();
+                renderAllowedValues(values);
+            });
+            
+    } else if (schemaType === 'medical_report') {
+        title = 'Allowed Report Types';
+        description = 'Select which report types will be available for selection when staff adds medical reports.';
+        allowedValueFieldName = 'report_types';
+        
+        fetch('/api/schema/allowed_values/medical_report')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.allowed_values.report_types) {
+                    values = data.allowed_values.report_types;
+                } else {
+                    values = DEFAULT_REPORT_TYPES.length > 0 ? DEFAULT_REPORT_TYPES : getDefaultReportTypes();
+                }
+                renderAllowedValues(values);
+            })
+            .catch(() => {
+                values = getDefaultReportTypes();
+                renderAllowedValues(values);
+            });
+            
+    } else if (schemaType === 'vaccination') {
+        title = 'Allowed Vaccine Names';
+        description = 'Select which vaccines will be available for selection when staff adds vaccination records.';
+        allowedValueFieldName = 'vaccine_names';
+        
+        fetch('/api/schema/allowed_values/vaccination')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.allowed_values.vaccine_names) {
+                    values = data.allowed_values.vaccine_names;
+                } else {
+                    values = DEFAULT_VACCINE_NAMES.length > 0 ? DEFAULT_VACCINE_NAMES : getDefaultVaccineNames();
+                }
+                renderAllowedValues(values);
+            })
+            .catch(() => {
+                values = getDefaultVaccineNames();
+                renderAllowedValues(values);
+            });
+    }
+    
+    document.getElementById('allowedValuesTitle').textContent = title;
+    document.getElementById('allowedValuesDesc').textContent = description;
+}
+
+// Default values if API fails
+function getDefaultTestNames() {
+    return [
+        "Complete Blood Count (CBC)", "Blood Sugar (Fasting)", "Blood Sugar (PP)",
+        "HbA1c", "Lipid Profile", "Liver Function Test (LFT)", "Kidney Function Test (KFT)",
+        "Thyroid Profile", "Urine Analysis", "COVID-19 RT-PCR", "Vitamin D", "Vitamin B12"
+    ];
+}
+
+function getDefaultReportTypes() {
+    return [
+        "X-Ray Chest", "X-Ray Spine", "CT Scan - Head", "CT Scan - Chest",
+        "MRI - Brain", "MRI - Spine", "Ultrasound - Abdomen", "ECG/EKG",
+        "2D Echo", "General Checkup", "Discharge Summary"
+    ];
+}
+
+function getDefaultVaccineNames() {
+    return [
+        "COVID-19 (Covishield)", "COVID-19 (Covaxin)", "Hepatitis B",
+        "Typhoid", "Influenza", "MMR", "Tetanus Toxoid"
+    ];
+}
+
+// Render allowed values as checkboxes
+function renderAllowedValues(values) {
+    allowedValuesData = values;
+    selectedAllowedValues = new Set(values); // Select all by default
+    
+    const container = document.getElementById('allowedValuesList');
+    container.innerHTML = '';
+    
+    values.forEach((value, index) => {
+        const itemHtml = `
+            <div class="col-md-4 mb-2 allowed-value-item" data-value="${value.toLowerCase()}">
+                <div class="form-check">
+                    <input class="form-check-input allowed-value-check" type="checkbox" 
+                           id="allowed_${index}" value="${value}" checked
+                           onchange="toggleAllowedValue('${value}', this.checked)">
+                    <label class="form-check-label small" for="allowed_${index}">
+                        ${value}
+                    </label>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', itemHtml);
+    });
+    
+    updateAllowedValuesInputs();
+}
+
+// Filter allowed values
+function filterAllowedValues() {
+    const searchTerm = document.getElementById('allowedValuesSearch').value.toLowerCase();
+    const items = document.querySelectorAll('.allowed-value-item');
+    
+    items.forEach(item => {
+        if (item.dataset.value.includes(searchTerm)) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+// Toggle allowed value
+function toggleAllowedValue(value, isChecked) {
+    if (isChecked) {
+        selectedAllowedValues.add(value);
+    } else {
+        selectedAllowedValues.delete(value);
+    }
+    updateAllowedValuesInputs();
+}
+
+// Select all allowed values
+function selectAllAllowedValues() {
+    document.querySelectorAll('.allowed-value-check').forEach(cb => {
+        cb.checked = true;
+        selectedAllowedValues.add(cb.value);
+    });
+    updateAllowedValuesInputs();
+}
+
+// Deselect all allowed values
+function deselectAllAllowedValues() {
+    document.querySelectorAll('.allowed-value-check').forEach(cb => {
+        cb.checked = false;
+    });
+    selectedAllowedValues.clear();
+    updateAllowedValuesInputs();
+}
+
+// Add custom allowed value
+function addCustomAllowedValue() {
+    const customValue = prompt('Enter a custom value:');
+    if (customValue && customValue.trim()) {
+        const value = customValue.trim();
+        if (!allowedValuesData.includes(value)) {
+            allowedValuesData.push(value);
+            selectedAllowedValues.add(value);
+            
+            const container = document.getElementById('allowedValuesList');
+            const index = allowedValuesData.length - 1;
+            const itemHtml = `
+                <div class="col-md-4 mb-2 allowed-value-item" data-value="${value.toLowerCase()}">
+                    <div class="form-check">
+                        <input class="form-check-input allowed-value-check" type="checkbox" 
+                               id="allowed_${index}" value="${value}" checked
+                               onchange="toggleAllowedValue('${value}', this.checked)">
+                        <label class="form-check-label small" for="allowed_${index}">
+                            <span class="badge bg-success me-1">New</span>${value}
+                        </label>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', itemHtml);
+            updateAllowedValuesInputs();
+        }
+    }
+}
+
+// Update hidden inputs for allowed values
+function updateAllowedValuesInputs() {
+    const container = document.getElementById('allowedValuesInputs');
+    container.innerHTML = '';
+    
+    selectedAllowedValues.forEach(value => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = `allowed_values_${allowedValueFieldName}[]`;
+        input.value = value;
+        container.appendChild(input);
+    });
+}
+
+// Render available fields
+function renderAvailableFields(fields) {
+    const container = document.getElementById('availableFieldsList');
+    container.innerHTML = '';
+    selectedFields.clear();
+    document.getElementById('fieldsContainer').innerHTML = '';
+    fieldIndex = 0;
+    
+    fields.forEach((field, index) => {
+        const fieldId = `available_field_${index}`;
+        const isRequired = field.required;
+        
+        const fieldHtml = `
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    <input class="form-check-input available-field-check" type="checkbox" 
+                           id="${fieldId}" value="${index}" 
+                           ${isRequired ? 'checked' : ''}
+                           onchange="toggleFieldSelection(${index}, this.checked)">
+                    <label class="form-check-label small" for="${fieldId}">
+                        <strong>${field.field_name}</strong>
+                        ${field.required ? '<span class="badge bg-danger ms-1">Required</span>' : ''}
+                    </label>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', fieldHtml);
+        
+        if (isRequired) {
+            selectedFields.add(index);
+            addFieldFromTemplate(field);
+        }
+    });
+}
+
+// Toggle field selection
+function toggleFieldSelection(index, isSelected) {
+    const field = availableFields[index];
+    
+    if (isSelected) {
+        if (!selectedFields.has(index)) {
+            selectedFields.add(index);
+            addFieldFromTemplate(field);
+        }
+    } else {
+        if (field.required) {
+            document.getElementById(`available_field_${index}`).checked = true;
+            alert('Required fields cannot be deselected.');
+            return;
+        }
+        selectedFields.delete(index);
+        removeFieldByName(field.field_name);
+    }
+}
+
+// Add field from template
+function addFieldFromTemplate(field) {
+    const container = document.getElementById('fieldsContainer');
+    const template = document.getElementById('fieldTemplate');
+    const clone = template.content.cloneNode(true);
+    
+    const card = clone.querySelector('.field-card');
+    card.dataset.fieldIndex = fieldIndex;
+    card.dataset.fieldName = field.field_name;
+    
+    clone.querySelector('.field-name').value = field.field_name;
+    clone.querySelector('.field-type').value = field.field_type || 'string';
+    clone.querySelector('.field-description').value = field.description || '';
+    
+    const requiredCheckbox = clone.querySelector('.field-required');
+    requiredCheckbox.value = fieldIndex;
+    requiredCheckbox.checked = field.required !== false;
+    
+    if (field.required) {
+        clone.querySelector('.field-name').readOnly = true;
+        clone.querySelector('.field-name').classList.add('bg-light');
+    }
+    
+    clone.querySelector('.remove-field-btn').onclick = function() {
+        removeField(card.dataset.fieldIndex, field.field_name);
+    };
+    
+    container.appendChild(clone);
+    fieldIndex++;
+}
+
+// Add empty field
+function addEmptyField() {
+    const container = document.getElementById('fieldsContainer');
+    const template = document.getElementById('fieldTemplate');
+    const clone = template.content.cloneNode(true);
+    
+    const card = clone.querySelector('.field-card');
+    card.dataset.fieldIndex = fieldIndex;
+    card.classList.add('border-primary');
+    
+    clone.querySelector('.field-required').value = fieldIndex;
+    clone.querySelector('.remove-field-btn').onclick = function() {
+        card.remove();
+    };
+    
+    container.appendChild(clone);
+    fieldIndex++;
+    document.getElementById('submitBtn').disabled = false;
+}
+
+// Remove field
+function removeField(index, fieldName) {
+    const card = document.querySelector(`.field-card[data-field-index="${index}"]`);
+    if (card) card.remove();
+    
+    const fieldIdx = availableFields.findIndex(f => f.field_name === fieldName);
+    if (fieldIdx !== -1) {
+        const checkbox = document.getElementById(`available_field_${fieldIdx}`);
+        if (checkbox) checkbox.checked = false;
+        selectedFields.delete(fieldIdx);
+    }
+}
+
+// Remove field by name
+function removeFieldByName(fieldName) {
+    const cards = document.querySelectorAll('.field-card');
+    cards.forEach(card => {
+        const nameInput = card.querySelector('.field-name');
+        if (nameInput && nameInput.value === fieldName) {
+            card.remove();
+        }
+    });
+}
+
+// Auto-generate schema ID
+function autoGenerateSchemaId(schemaType) {
+    const typeMap = {
+        'vaccination': 'VAC',
+        'test_result': 'TEST',
+        'medical_report': 'REP',
+        'general': 'GEN'
+    };
+    
+    const prefix = typeMap[schemaType] || 'SCH';
+    const timestamp = Date.now().toString().slice(-6);
+    const suggestedId = `SCHEMA_${prefix}_${timestamp}`;
+    
+    const schemaIdInput = document.getElementById('schema_id');
+    if (!schemaIdInput.value) {
+        schemaIdInput.value = suggestedId;
+    }
+}
+
+// Form validation
+document.getElementById('schemaForm').addEventListener('submit', function(e) {
+    const schemaType = document.getElementById('schema_type').value;
+    const fieldsContainer = document.getElementById('fieldsContainer');
+    const fieldCards = fieldsContainer.querySelectorAll('.field-card');
+    
+    if (!schemaType) {
+        e.preventDefault();
+        alert('Please select a schema type.');
+        return;
+    }
+    
+    if (fieldCards.length === 0) {
+        e.preventDefault();
+        alert('Please add at least one field to the schema.');
+        return;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Login - Health Passport{% endblock %}
+
+{% block content %}
+<div class="auth-page patient-auth">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-md-5">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-info text-white text-center py-4">
+                        <i class="fas fa-id-card fa-3x mb-2"></i>
+                        <h3 class="mb-0">Patient Login</h3>
+                        <small>Health Passport Portal</small>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="POST" action="{{ url_for('patient_login') }}">
+                            <div class="mb-3">
+                                <label for="patient_id" class="form-label">
+                                    <i class="fas fa-id-badge me-1"></i>Patient ID
+                                </label>
+                                <input type="text" class="form-control form-control-lg" 
+                                       id="patient_id" name="patient_id" required 
+                                       placeholder="Enter your Patient ID">
+                            </div>
+                            <div class="mb-4">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock me-1"></i>Password
+                                </label>
+                                <input type="password" class="form-control form-control-lg" 
+                                       id="password" name="password" required
+                                       placeholder="Enter your password">
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-info btn-lg text-white">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer text-center py-3">
+                        <p class="mb-0">
+                            Don't have an account? 
+                            <a href="{{ url_for('patient_register') }}" class="text-info">Register here</a>
+                        </p>
+                        <hr>
+                        <a href="{{ url_for('login') }}" class="text-muted me-3">
+                            <small><i class="fas fa-hospital me-1"></i>Hospital Staff Login</small>
+                        </a>
+                        <a href="{{ url_for('verifier_login') }}" class="text-muted">
+                            <small><i class="fas fa-shield-alt me-1"></i>Verifier Login</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

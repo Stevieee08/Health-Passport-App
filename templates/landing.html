@@ -1,0 +1,689 @@
+{% extends 'base_landing.html' %}
+
+{% block title %}Health Passport - Blockchain Secured Medical Records{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="particles" id="particles-js"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6 text-white hero-content">
+                <div class="badge bg-light text-primary mb-3 px-3 py-2">
+                    <i class="fas fa-shield-alt me-2"></i>Blockchain Secured
+                </div>
+                <h1 class="display-3 fw-bold mb-4 animate-text">
+                    Your Health Records,<br>
+                    <span class="text-gradient">Secured Forever</span>
+                </h1>
+                <p class="lead mb-4 text-white-75">
+                    A revolutionary blockchain-based health passport system that ensures 
+                    your medical records are secure, verifiable, and always accessible.
+                </p>
+                <div class="hero-buttons d-flex flex-wrap gap-3">
+                    <a href="#portals" class="btn btn-light btn-lg px-4 shadow-lg">
+                        <i class="fas fa-rocket me-2"></i>Get Started
+                    </a>
+                    <a href="#features" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-info-circle me-2"></i>Learn More
+                    </a>
+                </div>
+                
+                <!-- Stats -->
+                <div class="hero-stats mt-5">
+                    <div class="row g-4">
+                        <div class="col-4">
+                            <div class="stat-item">
+                                <h3 class="text-white mb-0">100%</h3>
+                                <small class="text-white-50">Secure</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-item">
+                                <h3 class="text-white mb-0">24/7</h3>
+                                <small class="text-white-50">Access</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-item">
+                                <h3 class="text-white mb-0">∞</h3>
+                                <small class="text-white-50">Immutable</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block">
+                <div class="hero-illustration">
+                    <div class="floating-card card-1">
+                        <i class="fas fa-syringe"></i>
+                        <span>Vaccination</span>
+                    </div>
+                    <div class="floating-card card-2">
+                        <i class="fas fa-vial"></i>
+                        <span>Lab Tests</span>
+                    </div>
+                    <div class="floating-card card-3">
+                        <i class="fas fa-file-medical"></i>
+                        <span>Reports</span>
+                    </div>
+                    <div class="floating-card card-4">
+                        <i class="fas fa-qrcode"></i>
+                        <span>QR Verify</span>
+                    </div>
+                    <div class="blockchain-visual">
+                        <div class="block"></div>
+                        <div class="chain"></div>
+                        <div class="block"></div>
+                        <div class="chain"></div>
+                        <div class="block"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator">
+            <a href="#portals">
+                <div class="mouse">
+                    <div class="wheel"></div>
+                </div>
+                <div class="arrow">
+                    <span></span>
+                    <span></span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Login Portals Section -->
+<section id="portals" class="portals-section py-5">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 mb-3">
+                <i class="fas fa-door-open me-2"></i>Access Portals
+            </span>
+            <h2 class="display-5 fw-bold">Choose Your Portal</h2>
+            <p class="text-muted lead">Select the appropriate portal based on your role</p>
+        </div>
+        
+        <div class="row g-4 justify-content-center">
+            <!-- Patient Portal -->
+            <div class="col-lg-4 col-md-6">
+                <div class="portal-card patient-portal">
+                    <div class="portal-icon">
+                        <div class="icon-circle">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div class="icon-ring"></div>
+                    </div>
+                    <h3>Patient Portal</h3>
+                    <p class="text-muted">Access your health records, apply for health passports, and generate verifiable QR codes.</p>
+                    <ul class="portal-features">
+                        <li><i class="fas fa-check-circle text-success me-2"></i>View Medical Records</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Apply for Health Passport</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Generate QR Codes</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Track Applications</li>
+                    </ul>
+                    <div class="portal-buttons">
+                        <a href="{{ url_for('patient_login') }}" class="btn btn-info btn-lg w-100 mb-2">
+                            <i class="fas fa-sign-in-alt me-2"></i>Patient Login
+                        </a>
+                        <a href="{{ url_for('patient_register') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-user-plus me-2"></i>Register as Patient
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hospital Staff Portal -->
+            <div class="col-lg-4 col-md-6">
+                <div class="portal-card staff-portal featured">
+                    <div class="featured-badge">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="portal-icon">
+                        <div class="icon-circle">
+                            <i class="fas fa-hospital-user"></i>
+                        </div>
+                        <div class="icon-ring"></div>
+                    </div>
+                    <h3>Hospital Staff</h3>
+                    <p class="text-muted">Manage patient records, add medical data to blockchain, and process health passport requests.</p>
+                    <ul class="portal-features">
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Add Medical Records</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Process Passport Requests</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Blockchain Integration</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Patient Management</li>
+                    </ul>
+                    <div class="portal-buttons">
+                        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg w-100 mb-2">
+                            <i class="fas fa-sign-in-alt me-2"></i>Staff Login
+                        </a>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-user-plus me-2"></i>Staff Registration
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Verifier Portal -->
+            <div class="col-lg-4 col-md-6">
+                <div class="portal-card verifier-portal">
+                    <div class="portal-icon">
+                        <div class="icon-circle">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="icon-ring"></div>
+                    </div>
+                    <h3>Verifier Portal</h3>
+                    <p class="text-muted">Verify health passports by scanning QR codes or manual credential verification.</p>
+                    <ul class="portal-features">
+                        <li><i class="fas fa-check-circle text-success me-2"></i>QR Code Scanning</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Instant Verification</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Blockchain Validation</li>
+                        <li><i class="fas fa-check-circle text-success me-2"></i>Verification History</li>
+                    </ul>
+                    <div class="portal-buttons">
+                        <a href="{{ url_for('verifier_login') }}" class="btn btn-dark btn-lg w-100 mb-2">
+                            <i class="fas fa-sign-in-alt me-2"></i>Verifier Login
+                        </a>
+                        <small class="text-muted d-block text-center mt-2">
+                            <i class="fas fa-info-circle me-1"></i>Contact admin for verifier access
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Additional Portals -->
+        <div class="row g-4 mt-4 justify-content-center">
+            <div class="col-lg-4 col-md-6">
+                <div class="mini-portal-card">
+                    <div class="d-flex align-items-center">
+                        <div class="mini-icon bg-success bg-opacity-10 text-success">
+                            <i class="fas fa-landmark"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h5 class="mb-1">Government Portal</h5>
+                            <p class="text-muted small mb-0">Schema management & oversight</p>
+                        </div>
+                        <a href="{{ url_for('login') }}" class="btn btn-success btn-sm ms-auto">
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="mini-portal-card">
+                    <div class="d-flex align-items-center">
+                        <div class="mini-icon bg-danger bg-opacity-10 text-danger">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h5 class="mb-1">Admin Portal</h5>
+                            <p class="text-muted small mb-0">System administration</p>
+                        </div>
+                        <a href="{{ url_for('login') }}" class="btn btn-danger btn-sm ms-auto">
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="features-section py-5 bg-light">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 mb-3">
+                <i class="fas fa-star me-2"></i>Features
+            </span>
+            <h2 class="display-5 fw-bold">Why Choose Our Platform?</h2>
+            <p class="text-muted lead">Built with cutting-edge blockchain technology</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon bg-primary">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h4>Immutable Records</h4>
+                    <p class="text-muted">Once stored on the blockchain, your medical records cannot be altered or tampered with.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon bg-success">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <h4>QR Verification</h4>
+                    <p class="text-muted">Generate QR codes for instant verification of your health passport anywhere.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon bg-info">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <h4>Cryptographic Security</h4>
+                    <p class="text-muted">Each passport is secured with a unique cryptographic key stored on blockchain.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon bg-warning">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h4>Universal Access</h4>
+                    <p class="text-muted">Access your health records from anywhere, anytime with internet connection.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works-section py-5">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 mb-3">
+                <i class="fas fa-cogs me-2"></i>Process
+            </span>
+            <h2 class="display-5 fw-bold">How It Works</h2>
+            <p class="text-muted lead">Simple steps to get your health passport</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-number">1</div>
+                        <div class="timeline-content">
+                            <h4>Register & Login</h4>
+                            <p class="text-muted">Create your patient account using your hospital Patient ID.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">2</div>
+                        <div class="timeline-content">
+                            <h4>Apply for Passport</h4>
+                            <p class="text-muted">Select a schema (vaccination, tests, reports) and submit your application.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">3</div>
+                        <div class="timeline-content">
+                            <h4>Hospital Verification</h4>
+                            <p class="text-muted">Hospital staff verifies your records against the selected schema.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">4</div>
+                        <div class="timeline-content">
+                            <h4>Receive Health Passport</h4>
+                            <p class="text-muted">Get your blockchain-secured health passport with cryptographic key.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">5</div>
+                        <div class="timeline-content">
+                            <h4>Generate & Share QR</h4>
+                            <p class="text-muted">Generate QR code and share with verifiers for instant validation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section py-5 bg-primary text-white">
+    <div class="container py-5">
+        <div class="row g-4 text-center">
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <i class="fas fa-users fa-3x mb-3 opacity-75"></i>
+                    <h2 class="display-4 fw-bold counter" data-target="10000">0</h2>
+                    <p class="mb-0 opacity-75">Registered Patients</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <i class="fas fa-passport fa-3x mb-3 opacity-75"></i>
+                    <h2 class="display-4 fw-bold counter" data-target="5000">0</h2>
+                    <p class="mb-0 opacity-75">Passports Issued</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <i class="fas fa-hospital fa-3x mb-3 opacity-75"></i>
+                    <h2 class="display-4 fw-bold counter" data-target="50">0</h2>
+                    <p class="mb-0 opacity-75">Partner Hospitals</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <i class="fas fa-check-double fa-3x mb-3 opacity-75"></i>
+                    <h2 class="display-4 fw-bold counter" data-target="25000">0</h2>
+                    <p class="mb-0 opacity-75">Verifications Done</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials-section py-5 bg-light">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 mb-3">
+                <i class="fas fa-quote-left me-2"></i>Testimonials
+            </span>
+            <h2 class="display-5 fw-bold">What People Say</h2>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <div class="stars mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="mb-0">"The health passport made my travel so much easier. I just showed the QR code and got verified instantly at the airport!"</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">John Doe</h6>
+                            <small class="text-muted">Patient</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <div class="stars mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="mb-0">"As a hospital administrator, this system has streamlined our record management significantly. Blockchain ensures data integrity."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">Dr. Sarah Smith</h6>
+                            <small class="text-muted">Hospital Admin</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <div class="stars mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="mb-0">"Verification is instant and reliable. The blockchain integration gives us confidence in the authenticity of health records."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">Mike Johnson</h6>
+                            <small class="text-muted">Verifier</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="faq-section py-5">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 mb-3">
+                <i class="fas fa-question-circle me-2"></i>FAQ
+            </span>
+            <h2 class="display-5 fw-bold">Frequently Asked Questions</h2>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                What is a Health Passport?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                A Health Passport is a blockchain-secured digital document that contains your verified medical records such as vaccinations, test results, and medical reports. It comes with a unique cryptographic key and can be verified through QR code scanning.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                How do I register as a patient?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                You need to have existing medical records in our partner hospitals. Use the Patient ID provided by the hospital to register. The system will verify your identity against the blockchain records.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                Is my data secure?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Yes! All data is stored on the Ethereum blockchain which is immutable and tamper-proof. Your health passport is secured with a 64-character cryptographic key that only you possess.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                How does verification work?
+                            </button>
+                        </h2>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Verifiers can scan your QR code which contains your Patient ID, cryptographic key, and verification status. The system instantly checks the blockchain to confirm the authenticity and validity of your health passport.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section py-5">
+    <div class="container py-5">
+        <div class="cta-card">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h2 class="text-white fw-bold mb-3">Ready to Get Your Health Passport?</h2>
+                    <p class="text-white-75 mb-0">Join thousands of users who trust our blockchain-secured health records system.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <a href="{{ url_for('patient_register') }}" class="btn btn-light btn-lg px-4 me-2">
+                        <i class="fas fa-user-plus me-2"></i>Register Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer-section">
+    <div class="footer-top py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="footer-brand mb-4">
+                        <i class="fas fa-hospital fa-2x text-primary me-2"></i>
+                        <span class="fs-4 fw-bold">Health Passport</span>
+                    </div>
+                    <p class="text-muted">Securing your health records with blockchain technology. Your medical data, protected forever.</p>
+                    <div class="social-links mt-4">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h5 class="footer-title">Quick Links</h5>
+                    <ul class="footer-links">
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#portals">Portals</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                        <li><a href="#">About Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h5 class="footer-title">Portals</h5>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('patient_login') }}">Patient Login</a></li>
+                        <li><a href="{{ url_for('login') }}">Staff Login</a></li>
+                        <li><a href="{{ url_for('verifier_login') }}">Verifier Login</a></li>
+                        <li><a href="{{ url_for('patient_register') }}">Register</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-4">
+                    <h5 class="footer-title">Contact Us</h5>
+                    <ul class="footer-contact">
+                        <li>
+                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                            123 Blockchain Street, Tech City
+                        </li>
+                        <li>
+                            <i class="fas fa-phone text-primary me-2"></i>
+                            +1 (555) 123-4567
+                        </li>
+                        <li>
+                            <i class="fas fa-envelope text-primary me-2"></i>
+                            support@healthpassport.com
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom py-3">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">&copy; 2024 Health Passport. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 text-muted">
+                        <i class="fab fa-ethereum me-1"></i> Powered by Ethereum Blockchain
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Counter Animation
+document.addEventListener('DOMContentLoaded', function() {
+    const counters = document.querySelectorAll('.counter');
+    
+    const observerOptions = {
+        threshold: 0.5
+    };
+    
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counter = entry.target;
+                const target = parseInt(counter.getAttribute('data-target'));
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+                
+                const updateCounter = () => {
+                    current += step;
+                    if (current < target) {
+                        counter.textContent = Math.floor(current).toLocaleString();
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = target.toLocaleString() + '+';
+                    }
+                };
+                
+                updateCounter();
+                observer.unobserve(counter);
+            }
+        });
+    }, observerOptions);
+    
+    counters.forEach(counter => observer.observe(counter));
+});
+
+// Smooth Scroll
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+});
+
+// Navbar scroll effect
+window.addEventListener('scroll', function() {
+    const nav = document.querySelector('.landing-nav');
+    if (nav) {
+        if (window.scrollY > 100) {
+            nav.classList.add('scrolled');
+        } else {
+            nav.classList.remove('scrolled');
+        }
+    }
+});
+</script>
+{% endblock %}

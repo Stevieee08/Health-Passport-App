@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Health Passport QR Code{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-{{ 'success' if passport.verification_status == 'passed' else 'danger' }} text-white text-center">
+                    <h4 class="mb-0">
+                        {% if passport.verification_status == 'passed' %}
+                        <i class="fas fa-check-circle me-2"></i>Verified Health Passport
+                        {% else %}
+                        <i class="fas fa-times-circle me-2"></i>Health Passport
+                        {% endif %}
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <!-- QR Code -->
+                    <div class="qr-code-container mb-4">
+                        <img src="{{ qr_code }}" alt="QR Code" class="img-fluid" style="max-width: 300px;">
+                    </div>
+                    
+                    <h5>{{ passport.schema_name }}</h5>
+                    
+                    <div class="passport-info mt-4 text-start">
+                        <div class="row">
+                            <div class="col-6">
+                                <small class="text-muted">Patient ID</small>
+                                <p class="mb-2"><strong>{{ passport.patient_id }}</strong></p>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Status</small>
+                                <p class="mb-2">
+                                    <span class="badge bg-{{ 'success' if passport.verification_status == 'passed' else 'danger' }}">
+                                        {{ passport.verification_status | upper }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <small class="text-muted">Issued On</small>
+                                <p class="mb-2">{{ passport.issued_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="downloadQR()">
+                            <i class="fas fa-download me-2"></i>Download QR Code
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="printQR()">
+                            <i class="fas fa-print me-2"></i>Print
+                        </button>
+                        <a href="{{ url_for('patient_view_passport', passport_id=passport.id) }}" class="btn btn-outline-info">
+                            <i class="fas fa-eye me-2"></i>View Full Details
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer text-center bg-light">
+                    <small class="text-muted">
+                        <i class="fas fa-shield-alt me-1"></i>
+                        Secured by Blockchain Technology
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadQR() {
+    const link = document.createElement('a');
+    link.download = 'health_passport_{{ passport.patient_id }}.png';
+    link.href = '{{ qr_code }}';
+    link.click();
+}
+
+function printQR() {
+    window.print();
+}
+</script>
+
+<style>
+@media print {
+    .btn, nav, footer {
+        display: none !important;
+    }
+    
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
+
+.qr-code-container {
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    display: inline-block;
+}
+</style>
+{% endblock %}

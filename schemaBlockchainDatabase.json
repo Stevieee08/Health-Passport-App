@@ -1,0 +1,412 @@
+[
+    {
+        "index": 0,
+        "schema_id": "SCHEMA_VAC_001",
+        "schema_name": "Vaccination Card Schema",
+        "schema_type": "vaccination",
+        "required_fields": [
+            {
+                "field_name": "patient_id",
+                "field_type": "string",
+                "required": true,
+                "description": "Unique patient identifier"
+            },
+            {
+                "field_name": "patient_name",
+                "field_type": "string",
+                "required": true,
+                "description": "Full name of the patient"
+            },
+            {
+                "field_name": "vaccine_name",
+                "field_type": "string",
+                "required": true,
+                "description": "Name of the vaccine administered"
+            },
+            {
+                "field_name": "dose_number",
+                "field_type": "string",
+                "required": true,
+                "description": "Dose number (1st, 2nd, Booster)"
+            },
+            {
+                "field_name": "batch_number",
+                "field_type": "string",
+                "required": true,
+                "description": "Vaccine batch number"
+            },
+            {
+                "field_name": "vaccination_date",
+                "field_type": "timestamp",
+                "required": true,
+                "description": "Date of vaccination"
+            },
+            {
+                "field_name": "next_due_date",
+                "field_type": "string",
+                "required": false,
+                "description": "Next dose due date"
+            }
+        ],
+        "allowed_values": {
+            "vaccine_names": [
+                "COVID-19 (Covishield)",
+                "COVID-19 (Covaxin)",
+                "COVID-19 (Pfizer-BioNTech)",
+                "COVID-19 (Moderna)",
+                "COVID-19 (Johnson & Johnson)",
+                "COVID-19 (Sputnik V)",
+                "Influenza (Flu) - Seasonal",
+                "Hepatitis A",
+                "Hepatitis B",
+                "Hepatitis A+B Combined",
+                "Typhoid",
+                "MMR (Measles, Mumps, Rubella)",
+                "Tetanus Toxoid (TT)",
+                "Tdap (Tetanus, Diphtheria, Pertussis)",
+                "DPT (Diphtheria, Pertussis, Tetanus)",
+                "Polio (IPV)",
+                "Polio (OPV)",
+                "BCG (Tuberculosis)",
+                "HPV (Human Papillomavirus)",
+                "Varicella (Chickenpox)",
+                "Pneumococcal",
+                "Meningococcal",
+                "Rotavirus",
+                "Japanese Encephalitis",
+                "Rabies",
+                "Yellow Fever",
+                "Cholera",
+                "Haemophilus Influenzae Type B (Hib)",
+                "Zoster (Shingles)"
+            ],
+            "dose_numbers": [
+                "1st Dose",
+                "2nd Dose",
+                "3rd Dose (Booster)",
+                "4th Dose (Booster 2)",
+                "Single Dose",
+                "Annual"
+            ]
+        },
+        "description": "Standard schema for vaccination records as per government health regulations",
+        "created_by": "System",
+        "version": "1.0",
+        "is_active": true,
+        "timestamp": "2026-03-13 23:01:00",
+        "action": "CREATE",
+        "previous_hash": "0000a456e7b5a5eb059e721fb431436883143101275c4077f83fe70298f5623d",
+        "nonce": 70330,
+        "hash": "000013a872f4258af22a8921de43894bd2af6929fdb7b52a21a5ad2ec7e7b959"
+    },
+    {
+        "index": 1,
+        "schema_id": "SCHEMA_TEST_001",
+        "schema_name": "Medical Test Result Schema",
+        "schema_type": "test_result",
+        "required_fields": [
+            {
+                "field_name": "patient_id",
+                "field_type": "string",
+                "required": true,
+                "description": "Unique patient identifier"
+            },
+            {
+                "field_name": "patient_name",
+                "field_type": "string",
+                "required": true,
+                "description": "Full name of the patient"
+            },
+            {
+                "field_name": "test_name",
+                "field_type": "string",
+                "required": true,
+                "description": "Name of the medical test"
+            },
+            {
+                "field_name": "test_result",
+                "field_type": "string",
+                "required": true,
+                "description": "Result of the test"
+            },
+            {
+                "field_name": "normal_range",
+                "field_type": "string",
+                "required": true,
+                "description": "Normal range for the test"
+            },
+            {
+                "field_name": "severity",
+                "field_type": "string",
+                "required": true,
+                "description": "Severity level (normal/need_attention/critical)"
+            },
+            {
+                "field_name": "test_date",
+                "field_type": "timestamp",
+                "required": true,
+                "description": "Date of test"
+            },
+            {
+                "field_name": "remarks",
+                "field_type": "string",
+                "required": false,
+                "description": "Additional remarks"
+            }
+        ],
+        "allowed_values": {
+            "test_names": [
+                "Complete Blood Count (CBC)",
+                "Blood Sugar (Fasting)",
+                "Blood Sugar (PP)",
+                "Blood Sugar (Random)",
+                "HbA1c",
+                "Lipid Profile",
+                "Liver Function Test (LFT)",
+                "Kidney Function Test (KFT)",
+                "Thyroid Profile (T3, T4, TSH)",
+                "Urine Analysis",
+                "Urine Culture",
+                "Stool Analysis",
+                "COVID-19 RT-PCR",
+                "COVID-19 Rapid Antigen",
+                "Dengue NS1",
+                "Dengue IgG/IgM",
+                "Malaria Test",
+                "Typhoid Test (Widal)",
+                "HIV Test",
+                "Hepatitis B Surface Antigen",
+                "Hepatitis C Antibody",
+                "Vitamin D",
+                "Vitamin B12",
+                "Iron Studies",
+                "Calcium",
+                "Electrolytes",
+                "Creatinine",
+                "Uric Acid",
+                "ESR",
+                "CRP (C-Reactive Protein)",
+                "Procalcitonin",
+                "D-Dimer",
+                "Troponin I",
+                "BNP/NT-proBNP",
+                "Amylase",
+                "Lipase",
+                "PSA (Prostate Specific Antigen)",
+                "CEA (Carcinoembryonic Antigen)",
+                "AFP (Alpha-Fetoprotein)",
+                "Blood Group & Rh Factor",
+                "Cross Match",
+                "Coagulation Profile (PT/INR, APTT)",
+                "Semen Analysis",
+                "Pregnancy Test (Beta hCG)"
+            ],
+            "severity_levels": [
+                {
+                    "value": "normal",
+                    "label": "Normal",
+                    "color": "success"
+                },
+                {
+                    "value": "need_attention",
+                    "label": "Need Attention",
+                    "color": "warning"
+                },
+                {
+                    "value": "critical",
+                    "label": "Critical",
+                    "color": "danger"
+                }
+            ]
+        },
+        "description": "Standard schema for medical test results",
+        "created_by": "System",
+        "version": "1.0",
+        "is_active": true,
+        "timestamp": "2026-03-13 23:01:01",
+        "action": "CREATE",
+        "previous_hash": "000013a872f4258af22a8921de43894bd2af6929fdb7b52a21a5ad2ec7e7b959",
+        "nonce": 102806,
+        "hash": "0000e8386125ec009ccf260bc54e9a4a48ddb96ac3c25e791a0b2335435e8f13"
+    },
+    {
+        "index": 2,
+        "schema_id": "SCHEMA_REP_001",
+        "schema_name": "Medical Report Schema",
+        "schema_type": "medical_report",
+        "required_fields": [
+            {
+                "field_name": "patient_id",
+                "field_type": "string",
+                "required": true,
+                "description": "Unique patient identifier"
+            },
+            {
+                "field_name": "patient_name",
+                "field_type": "string",
+                "required": true,
+                "description": "Full name of the patient"
+            },
+            {
+                "field_name": "report_type",
+                "field_type": "string",
+                "required": true,
+                "description": "Type of medical report"
+            },
+            {
+                "field_name": "report_data",
+                "field_type": "string",
+                "required": true,
+                "description": "Detailed report content"
+            },
+            {
+                "field_name": "diagnosis",
+                "field_type": "string",
+                "required": true,
+                "description": "Medical diagnosis"
+            },
+            {
+                "field_name": "severity",
+                "field_type": "string",
+                "required": true,
+                "description": "Severity level (normal/need_attention/critical)"
+            },
+            {
+                "field_name": "doctor_name",
+                "field_type": "string",
+                "required": true,
+                "description": "Name of attending doctor"
+            },
+            {
+                "field_name": "report_date",
+                "field_type": "timestamp",
+                "required": true,
+                "description": "Date of report"
+            }
+        ],
+        "allowed_values": {
+            "report_types": [
+                "X-Ray Chest",
+                "X-Ray Spine",
+                "X-Ray Limbs",
+                "X-Ray Abdomen",
+                "X-Ray Skull",
+                "CT Scan - Head",
+                "CT Scan - Chest",
+                "CT Scan - Abdomen",
+                "CT Scan - Spine",
+                "CT Scan - Whole Body",
+                "MRI - Brain",
+                "MRI - Spine",
+                "MRI - Knee",
+                "MRI - Shoulder",
+                "MRI - Abdomen",
+                "MRI - Whole Body",
+                "Ultrasound - Abdomen",
+                "Ultrasound - Pelvis",
+                "Ultrasound - Obstetric",
+                "Ultrasound - Thyroid",
+                "Ultrasound - Breast",
+                "Ultrasound - Doppler",
+                "ECG/EKG",
+                "2D Echo",
+                "Stress Test (TMT)",
+                "Holter Monitor",
+                "EEG",
+                "EMG/NCV",
+                "PFT (Pulmonary Function Test)",
+                "Endoscopy - Upper GI",
+                "Colonoscopy",
+                "Bronchoscopy",
+                "Biopsy Report",
+                "Histopathology",
+                "Cytology",
+                "FNAC Report",
+                "Bone Density (DEXA)",
+                "Mammography",
+                "PET Scan",
+                "Angiography",
+                "General Checkup",
+                "Specialist Consultation",
+                "Surgery Report",
+                "Discharge Summary",
+                "Follow-up Report",
+                "Emergency Report"
+            ],
+            "severity_levels": [
+                {
+                    "value": "normal",
+                    "label": "Normal",
+                    "color": "success"
+                },
+                {
+                    "value": "need_attention",
+                    "label": "Need Attention",
+                    "color": "warning"
+                },
+                {
+                    "value": "critical",
+                    "label": "Critical",
+                    "color": "danger"
+                }
+            ]
+        },
+        "description": "Standard schema for medical reports including X-rays, MRIs, etc.",
+        "created_by": "System",
+        "version": "1.0",
+        "is_active": true,
+        "timestamp": "2026-03-13 23:01:02",
+        "action": "CREATE",
+        "previous_hash": "0000e8386125ec009ccf260bc54e9a4a48ddb96ac3c25e791a0b2335435e8f13",
+        "nonce": 132865,
+        "hash": "000055dc8861a58d21dcdc2efbd1b91df8e09a16098da496fb2a8a659b1a5ec4"
+    },
+    {
+        "index": 3,
+        "schema_id": "SCHEMA_GEN_001",
+        "schema_name": "General Medical Record Schema",
+        "schema_type": "general",
+        "required_fields": [
+            {
+                "field_name": "patient_id",
+                "field_type": "string",
+                "required": true,
+                "description": "Unique patient identifier"
+            },
+            {
+                "field_name": "patient_name",
+                "field_type": "string",
+                "required": true,
+                "description": "Full name of the patient"
+            },
+            {
+                "field_name": "record_type",
+                "field_type": "string",
+                "required": true,
+                "description": "Type of record"
+            },
+            {
+                "field_name": "record_data",
+                "field_type": "string",
+                "required": true,
+                "description": "Record details"
+            },
+            {
+                "field_name": "record_date",
+                "field_type": "timestamp",
+                "required": true,
+                "description": "Date of record"
+            }
+        ],
+        "allowed_values": {},
+        "description": "General schema for miscellaneous medical records",
+        "created_by": "System",
+        "version": "1.0",
+        "is_active": true,
+        "timestamp": "2026-03-13 23:01:05",
+        "action": "CREATE",
+        "previous_hash": "000055dc8861a58d21dcdc2efbd1b91df8e09a16098da496fb2a8a659b1a5ec4",
+        "nonce": 19830,
+        "hash": "0000f7414781eea11e8fcdb9916384a6135707a99a88bb46641546f0fd83c1fd"
+    }
+]

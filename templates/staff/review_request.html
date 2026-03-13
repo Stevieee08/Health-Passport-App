@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Request - Staff{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-clipboard-check me-2"></i>Review Passport Request</h2>
+            <p class="text-muted">Request #{{ passport_request.id }}</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('staff_passport_requests') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Requests
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Request Details -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Request Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Patient ID:</strong> {{ passport_request.patient_id }}</p>
+                            <p><strong>Schema:</strong> {{ passport_request.schema_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Requested:</strong> {{ passport_request.requested_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            <p><strong>Purpose:</strong> {{ passport_request.purpose or 'Not specified' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Verification Result -->
+            <div class="card mb-4">
+                <div class="card-header bg-{{ 'success' if verification_status == 'passed' else 'danger' }} text-white">
+                    <h5 class="mb-0">
+                        {% if verification_status == 'passed' %}
+                        <i class="fas fa-check-circle me-2"></i>Verification Passed
+                        {% else %}
+                        <i class="fas fa-times-circle me-2"></i>Verification Failed
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for key, detail in verification_details.items() %}
+                    <div class="mb-3 p-3 bg-light rounded">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-{{ 'success' if detail.status == 'passed' else 'danger' }} me-2">
+                                {% if detail.status == 'passed' %}
+                                <i class="fas fa-check"></i>
+                                {% else %}
+                                <i class="fas fa-times"></i>
+                                {% endif %}
+                            </span>
+                            <strong>{{ key | title }}</strong>
+                        </div>
+                        <p class="mb-0 text-muted">{{ detail.message }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Patient Records Preview -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-database me-2"></i>Patient Records Found</h5>
+                </div>
+                <div class="card-body">
+                    {% if patient_data.vaccinations or patient_data.all_vaccinations %}
+                    <h6 class="text-warning"><i class="fas fa-syringe me-2"></i>Vaccinations</h6>
+                    <p class="text-muted">
+                        {{ (patient_data.vaccinations or patient_data.all_vaccinations) | length }} record(s) found
+                    </p>
+                    {% endif %}
+                    
+                    {% if patient_data.tests or patient_data.all_tests %}
+                    <h6 class="text-success"><i class="fas fa-vial me-2"></i>Test Results</h6>
+                    <p class="text-muted">
+                        {{ (patient_data.tests or patient_data.all_tests) | length }} record(s) found
+                    </p>
+                    {% endif %}
+                    
+                    {% if patient_data.reports or patient_data.all_reports %}
+                    <h6 class="text-primary"><i class="fas fa-file-medical me-2"></i>Medical Reports</h6>
+                    <p class="text-muted">
+                        {{ (patient_data.reports or patient_data.all_reports) | length }} record(s) found
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Action Form -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-gavel me-2"></i>Take Action</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('staff_review_request', request_id=passport_request.id) }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <button type="submit" name="action" value="approve" 
+                                        class="btn btn-success btn-lg w-100"
+                                        onclick="return confirm('Are you sure you want to approve this request?')">
+                                    <i class="fas fa-check me-2"></i>Approve & Issue Passport
+                                </button>
+                                <small class="text-muted d-block mt-2">
+                                    This will issue a health passport with status: 
+                                    <strong>{{ verification_status | upper }}</strong>
+                                </small>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-danger btn-lg w-100" 
+                                        data-bs-toggle="collapse" data-bs-target="#rejectForm">
+                                    <i class="fas fa-times me-2"></i>Reject Request
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="collapse mt-3" id="rejectForm">
+                            <div class="card card-body bg-light">
+                                <label for="rejection_reason" class="form-label">Rejection Reason</label>
+                                <textarea class="form-control" id="rejection_reason" name="rejection_reason" 
+                                          rows="3" placeholder="Enter reason for rejection..."></textarea>
+                                <button type="submit" name="action" value="reject" 
+                                        class="btn btn-danger mt-3">
+                                    <i class="fas fa-times me-2"></i>Confirm Rejection
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- Schema Info -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="fas fa-file-alt me-2"></i>Schema Information</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Schema ID:</strong><br><code>{{ schema.schema_id }}</code></p>
+                    <p><strong>Name:</strong><br>{{ schema.schema_name }}</p>
+                    <p><strong>Type:</strong><br>
+                        <span class="badge bg-secondary">{{ schema.schema_type }}</span>
+                    </p>
+                    <p><strong>Version:</strong> {{ schema.version }}</p>
+                    <p class="mb-0"><strong>Description:</strong><br>
+                        <small class="text-muted">{{ schema.description }}</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

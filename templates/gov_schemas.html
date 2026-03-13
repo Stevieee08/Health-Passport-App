@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Schemas - Government Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-file-alt me-2"></i>Schema Management</h2>
+            <p class="text-muted">View and manage all data schemas</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('gov_add_schema') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add New Schema
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="mb-4">
+        <div class="btn-group">
+            <a href="{{ url_for('gov_schemas', type='all') }}" 
+               class="btn btn-{% if current_type == 'all' %}primary{% else %}outline-primary{% endif %}">
+                All
+            </a>
+            <a href="{{ url_for('gov_schemas', type='vaccination') }}" 
+               class="btn btn-{% if current_type == 'vaccination' %}warning{% else %}outline-warning{% endif %}">
+                Vaccination
+            </a>
+            <a href="{{ url_for('gov_schemas', type='test_result') }}" 
+               class="btn btn-{% if current_type == 'test_result' %}success{% else %}outline-success{% endif %}">
+                Test Results
+            </a>
+            <a href="{{ url_for('gov_schemas', type='medical_report') }}" 
+               class="btn btn-{% if current_type == 'medical_report' %}info{% else %}outline-info{% endif %}">
+                Medical Reports
+            </a>
+            <a href="{{ url_for('gov_schemas', type='general') }}" 
+               class="btn btn-{% if current_type == 'general' %}secondary{% else %}outline-secondary{% endif %}">
+                General
+            </a>
+        </div>
+    </div>
+
+    <!-- Schemas Grid -->
+    {% if schemas %}
+    <div class="row g-4">
+        {% for schema in schemas %}
+        <div class="col-md-6">
+            <div class="card h-100 {% if not schema.is_active %}border-danger{% endif %}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">{{ schema.schema_name }}</h5>
+                        <small class="text-muted">{{ schema.schema_id }}</small>
+                    </div>
+                    <div>
+                        {% if schema.schema_type == 'vaccination' %}
+                        <span class="badge bg-warning text-dark">Vaccination</span>
+                        {% elif schema.schema_type == 'test_result' %}
+                        <span class="badge bg-success">Test Result</span>
+                        {% elif schema.schema_type == 'medical_report' %}
+                        <span class="badge bg-primary">Medical Report</span>
+                        {% else %}
+                        <span class="badge bg-secondary">General</span>
+                        {% endif %}
+                        <span class="badge bg-{{ 'success' if schema.is_active else 'danger' }} ms-1">
+                            {{ 'Active' if schema.is_active else 'Inactive' }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">{{ schema.description or 'No description provided.' }}</p>
+                    
+                    <h6><i class="fas fa-list-ul me-2"></i>Required Fields:</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Field Name</th>
+                                    <th>Type</th>
+                                    <th>Required</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for field in schema.required_fields %}
+                                <tr>
+                                    <td><code>{{ field.field_name }}</code></td>
+                                    <td><span class="badge bg-light text-dark">{{ field.field_type }}</span></td>
+                                    <td>
+                                        {% if field.required %}
+                                        <i class="fas fa-check text-success"></i>
+                                        {% else %}
+                                        <i class="fas fa-times text-muted"></i>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">Version: {{ schema.version }} | Created: {{ schema.timestamp }}</small>
+                        <div>
+                            <a href="{{ url_for('gov_edit_schema', schema_id=schema.schema_id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </a>
+                            <a href="{{ url_for('gov_schema_history', schema_id=schema.schema_id) }}" 
+                               class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-history me-1"></i>History
+                            </a>
+                            <a href="{{ url_for('gov_toggle_schema', schema_id=schema.schema_id) }}" 
+                               class="btn btn-sm btn-outline-{{ 'danger' if schema.is_active else 'success' }}"
+                               onclick="return confirm('Are you sure you want to {{ 'deactivate' if schema.is_active else 'activate' }} this schema?')">
+                                <i class="fas fa-{{ 'times' if schema.is_active else 'check' }} me-1"></i>
+                                {{ 'Deactivate' if schema.is_active else 'Activate' }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle fa-2x mb-3"></i>
+        <h5>No schemas found</h5>
+        <p class="mb-0">No schemas found for the selected category.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

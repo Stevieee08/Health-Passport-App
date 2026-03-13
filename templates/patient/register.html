@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Registration - Health Passport{% endblock %}
+
+{% block content %}
+<div class="auth-page patient-auth">
+    <div class="container">
+        <div class="row justify-content-center align-items-center py-5">
+            <div class="col-md-6">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-info text-white text-center py-4">
+                        <i class="fas fa-id-card fa-3x mb-2"></i>
+                        <h3 class="mb-0">Patient Registration</h3>
+                        <small>Health Passport Portal</small>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> You must have existing records in the hospital system to register.
+                            Use the Patient ID given by the hospital.
+                        </div>
+                        
+                        <form method="POST" action="{{ url_for('patient_register') }}">
+                            <div class="mb-3">
+                                <label for="patient_id" class="form-label">
+                                    <i class="fas fa-id-badge me-1"></i>Patient ID *
+                                </label>
+                                <input type="text" class="form-control form-control-lg" 
+                                       id="patient_id" name="patient_id" required
+                                       placeholder="e.g., PAT001">
+                                <small class="text-muted">Enter the Patient ID from your hospital records</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="full_name" class="form-label">
+                                    <i class="fas fa-user me-1"></i>Full Name *
+                                </label>
+                                <input type="text" class="form-control" 
+                                       id="full_name" name="full_name" required
+                                       placeholder="Your full name">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="fas fa-envelope me-1"></i>Email *
+                                </label>
+                                <input type="email" class="form-control" 
+                                       id="email" name="email" required
+                                       placeholder="your.email@example.com">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">
+                                    <i class="fas fa-phone me-1"></i>Phone Number
+                                </label>
+                                <input type="tel" class="form-control" 
+                                       id="phone" name="phone"
+                                       placeholder="+1234567890">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="password" class="form-label">
+                                        <i class="fas fa-lock me-1"></i>Password *
+                                    </label>
+                                    <input type="password" class="form-control" 
+                                           id="password" name="password" required
+                                           placeholder="Create password">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="confirm_password" class="form-label">
+                                        <i class="fas fa-lock me-1"></i>Confirm Password *
+                                    </label>
+                                    <input type="password" class="form-control" 
+                                           id="confirm_password" name="confirm_password" required
+                                           placeholder="Confirm password">
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-info btn-lg text-white">
+                                    <i class="fas fa-user-plus me-2"></i>Register
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer text-center py-3">
+                        <p class="mb-0">
+                            Already registered? 
+                            <a href="{{ url_for('patient_login') }}" class="text-info">Login here</a>
+                        </p>
+                        <a href="{{ url_for('landing') }}" class="text-muted">
+                            <small><i class="fas fa-arrow-left me-1"></i>Back to Home</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

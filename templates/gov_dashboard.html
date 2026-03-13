@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block title %}Government Dashboard - Hospital Blockchain{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-landmark me-2"></i>Government Dashboard</h2>
+            <p class="text-muted">Schema Management & Oversight</p>
+        </div>
+        <div class="col-auto">
+            {% if is_valid %}
+            <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Schema Blockchain Valid</span>
+            {% else %}
+            <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Schema Blockchain Invalid</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-2">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-alt fa-2x mb-2"></i>
+                    <h3 class="mb-0">{{ stats.total_schemas }}</h3>
+                    <small>Active Schemas</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-cubes fa-2x mb-2"></i>
+                    <h3 class="mb-0">{{ stats.total_blocks }}</h3>
+                    <small>Total Blocks</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-warning text-dark h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-syringe fa-2x mb-2"></i>
+                    <h3 class="mb-0">{{ stats.vaccination_schemas }}</h3>
+                    <small>Vaccination</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-vial fa-2x mb-2"></i>
+                    <h3 class="mb-0">{{ stats.test_schemas }}</h3>
+                    <small>Test Result</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-danger text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-file-medical fa-2x mb-2"></i>
+                    <h3 class="mb-0">{{ stats.report_schemas }}</h3>
+                    <small>Medical Report</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-secondary text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-notes-medical fa-2x mb-2"></i>
+                    <h3 class="mb-0">{{ stats.general_schemas }}</h3>
+                    <small>General</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{{ url_for('gov_add_schema') }}" class="btn btn-primary w-100 py-3">
+                                <i class="fas fa-plus fa-2x mb-2 d-block"></i>
+                                Add New Schema
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('gov_schemas') }}" class="btn btn-outline-success w-100 py-3">
+                                <i class="fas fa-list fa-2x mb-2 d-block"></i>
+                                View All Schemas
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('gov_blockchain') }}" class="btn btn-outline-info w-100 py-3">
+                                <i class="fas fa-link fa-2x mb-2 d-block"></i>
+                                View Blockchain
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#apiDocs" class="btn btn-outline-warning w-100 py-3" data-bs-toggle="modal">
+                                <i class="fas fa-code fa-2x mb-2 d-block"></i>
+                                API Documentation
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Schemas Table -->
+    <div class="card">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Active Schemas</h5>
+            <a href="{{ url_for('gov_add_schema') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i>Add Schema
+            </a>
+        </div>
+        <div class="card-body">
+            {% if schemas %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Schema ID</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Version</th>
+                            <th>Fields</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schema in schemas %}
+                        <tr>
+                            <td><code>{{ schema.schema_id }}</code></td>
+                            <td>{{ schema.schema_name }}</td>
+                            <td>
+                                {% if schema.schema_type == 'vaccination' %}
+                                <span class="badge bg-warning text-dark">Vaccination</span>
+                                {% elif schema.schema_type == 'test_result' %}
+                                <span class="badge bg-success">Test Result</span>
+                                {% elif schema.schema_type == 'medical_report' %}
+                                <span class="badge bg-primary">Medical Report</span>
+                                {% else %}
+                                <span class="badge bg-secondary">General</span>
+                                {% endif %}
+                            </td>
+                            <td>v{{ schema.version }}</td>
+                            <td>{{ schema.required_fields|length }} fields</td>
+                            <td>
+                                {% if schema.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('gov_edit_schema', schema_id=schema.schema_id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{{ url_for('gov_schema_history', schema_id=schema.schema_id) }}" 
+                                   class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-history"></i>
+                                </a>
+                                <a href="{{ url_for('gov_toggle_schema', schema_id=schema.schema_id) }}" 
+                                   class="btn btn-sm btn-outline-{{ 'danger' if schema.is_active else 'success' }}">
+                                    <i class="fas fa-{{ 'times' if schema.is_active else 'check' }}"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No schemas found. Create your first schema!</p>
+                <a href="{{ url_for('gov_add_schema') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Add Schema
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- API Documentation Modal -->
+<div class="modal fade" id="apiDocs" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="fas fa-code me-2"></i>API Documentation</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Authentication</h6>
+                <p>All API requests require an API key in the header:</p>
+                <pre class="bg-light p-3"><code>X-API-Key: your-api-key-here</code></pre>
+                
+                <hr>
+                
+                <h6>Endpoints</h6>
+                
+                <div class="mb-3">
+                    <strong>1. Verify Patient (All Records)</strong>
+                    <pre class="bg-light p-2"><code>GET /api/v1/verify/patient/{patient_id}</code></pre>
+                    <small class="text-muted">Returns all patient records formatted according to active schemas.</small>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>2. Verify Vaccination Records</strong>
+                    <pre class="bg-light p-2"><code>GET /api/v1/verify/vaccination/{patient_id}</code></pre>
+                    <small class="text-muted">Returns vaccination records for a specific patient.</small>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>3. Verify Test Results</strong>
+                    <pre class="bg-light p-2"><code>GET /api/v1/verify/test/{patient_id}</code></pre>
+                    <small class="text-muted">Returns test results for a specific patient.</small>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>4. Get All Schemas</strong>
+                    <pre class="bg-light p-2"><code>GET /api/v1/schemas</code></pre>
+                    <small class="text-muted">Returns all active schemas.</small>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>5. Get Schemas by Type</strong>
+                    <pre class="bg-light p-2"><code>GET /api/v1/schemas/{schema_type}</code></pre>
+                    <small class="text-muted">Returns schemas of a specific type (vaccination, test_result, medical_report, general).</small>
+                </div>
+                
+                <hr>
+                
+                <h6>Example Response</h6>
+                <pre class="bg-light p-3"><code>{
+    "success": true,
+    "patient_id": "PAT001",
+    "patient_name": "John Doe",
+    "blockchain_verified": true,
+    "latest_records": {
+        "vaccination": {...},
+        "test_result": {...}
+    },
+    "all_records": {...}
+}</code></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

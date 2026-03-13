@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Passport Requests - Staff{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-clipboard-list me-2"></i>Health Passport Requests</h2>
+            <p class="text-muted">Review and process patient health passport applications</p>
+        </div>
+    </div>
+    
+    <!-- Pending Requests -->
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">
+                <i class="fas fa-clock me-2"></i>Pending Requests
+                <span class="badge bg-dark ms-2">{{ pending_requests | length }}</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if pending_requests %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Patient ID</th>
+                            <th>Schema</th>
+                            <th>Purpose</th>
+                            <th>Requested</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in pending_requests %}
+                        <tr>
+                            <td>#{{ req.id }}</td>
+                            <td><strong>{{ req.patient_id }}</strong></td>
+                            <td>
+                                <span class="badge bg-primary">{{ req.schema_name }}</span>
+                            </td>
+                            <td>{{ req.purpose[:50] if req.purpose else 'N/A' }}...</td>
+                            <td>{{ req.requested_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <a href="{{ url_for('staff_review_request', request_id=req.id) }}" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>Review
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                <h5>No Pending Requests</h5>
+                <p class="text-muted">All requests have been processed.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Processed Requests -->
+    <div class="card">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recently Processed</h5>
+        </div>
+        <div class="card-body">
+            {% if processed_requests %}
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient ID</th>
+                            <th>Schema</th>
+                            <th>Status</th>
+                            <th>Processed</th>
+                            <th>By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in processed_requests %}
+                        <tr>
+                            <td>#{{ req.id }}</td>
+                            <td>{{ req.patient_id }}</td>
+                            <td>{{ req.schema_name }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if req.status == 'approved' else 'danger' }}">
+                                    {{ req.status }}
+                                </span>
+                            </td>
+                            <td>{{ req.processed_at.strftime('%Y-%m-%d %H:%M') if req.processed_at else 'N/A' }}</td>
+                            <td>{{ req.processor.full_name if req.processor else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center mb-0">No processed requests yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

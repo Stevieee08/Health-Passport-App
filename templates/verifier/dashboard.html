@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Verifier Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-shield-alt me-2"></i>Verifier Dashboard</h2>
+            <p class="text-muted">Health Passport Verification System</p>
+        </div>
+    </div>
+    
+    <!-- Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.total_issued }}</h3>
+                    <small>Total Passports Issued</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.active }}</h3>
+                    <small>Active Passports</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.verified }}</h3>
+                    <small>Verified (Passed)</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h3>{{ stats.revoked }}</h3>
+                    <small>Revoked</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-qrcode fa-5x text-primary mb-4"></i>
+                    <h4>Scan QR Code</h4>
+                    <p class="text-muted">Scan a patient's health passport QR code to verify</p>
+                    <a href="{{ url_for('verifier_scan') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-camera me-2"></i>Open Scanner
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-keyboard fa-5x text-success mb-4"></i>
+                    <h4>Manual Verification</h4>
+                    <p class="text-muted">Enter patient ID and key manually to verify</p>
+                    <a href="{{ url_for('verifier_scan') }}#manual" class="btn btn-success btn-lg">
+                        <i class="fas fa-edit me-2"></i>Manual Entry
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

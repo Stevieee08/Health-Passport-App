@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Schema Blockchain - Government Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-link me-2"></i>Schema Blockchain</h2>
+            <p class="text-muted">Complete blockchain view of all schema transactions</p>
+        </div>
+        <div class="col-auto">
+            {% if is_valid %}
+            <span class="badge bg-success fs-6"><i class="fas fa-check-circle me-1"></i>Blockchain Valid</span>
+            {% else %}
+            <span class="badge bg-danger fs-6"><i class="fas fa-times-circle me-1"></i>Blockchain Invalid</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col">
+                    <h4>{{ blocks|length }}</h4>
+                    <small class="text-muted">Total Blocks</small>
+                </div>
+                <div class="col">
+                    <h4>{{ blocks|selectattr('action', 'equalto', 'CREATE')|list|length }}</h4>
+                    <small class="text-muted">Create Actions</small>
+                </div>
+                <div class="col">
+                    <h4>{{ blocks|selectattr('action', 'equalto', 'UPDATE')|list|length }}</h4>
+                    <small class="text-muted">Update Actions</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% for block in blocks|reverse %}
+    <div class="card mb-3 border-{{ 'primary' if block.action == 'CREATE' else 'warning' }}">
+        <div class="card-header bg-{{ 'primary' if block.action == 'CREATE' else 'warning' }} 
+                    text-{{ 'white' if block.action == 'CREATE' else 'dark' }}">
+            <div class="d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-cube me-2"></i>
+                    Block #{{ block.index }}
+                </span>
+                <span class="badge bg-light text-dark">{{ block.action }}</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Schema ID:</strong> <code>{{ block.schema_id }}</code></p>
+                    <p><strong>Schema Name:</strong> {{ block.schema_name }}</p>
+                    <p><strong>Type:</strong> 
+                        <span class="badge bg-secondary">{{ block.schema_type }}</span>
+                    </p>
+                    <p><strong>Version:</strong> {{ block.version }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Timestamp:</strong> {{ block.timestamp }}</p>
+                    <p><strong>Created By:</strong> {{ block.created_by }}</p>
+                    {% if block.updated_by %}
+                    <p><strong>Updated By:</strong> {{ block.updated_by }}</p>
+                    {% endif %}
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-{{ 'success' if block.is_active else 'danger' }}">
+                            {{ 'Active' if block.is_active else 'Inactive' }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Hash:</strong></p>
+                    <code class="d-block bg-light p-2 rounded" style="word-break: break-all;">
+                        {{ block.hash }}
+                    </code>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Previous Hash:</strong></p>
+                    <code class="d-block bg-light p-2 rounded" style="word-break: break-all;">
+                        {{ block.previous_hash }}
+                    </code>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <details>
+                <summary class="cursor-pointer"><strong>Required Fields ({{ block.required_fields|length }})</strong></summary>
+                <div class="mt-2">
+                    <ul class="list-group">
+                        {% for field in block.required_fields %}
+                        <li class="list-group-item">
+                            <code>{{ field.field_name }}</code> 
+                            <span class="badge bg-info ms-2">{{ field.field_type }}</span>
+                            {% if field.required %}
+                            <span class="badge bg-success ms-1">Required</span>
+                            {% endif %}
+                            {% if field.description %}
+                            <small class="text-muted ms-2">- {{ field.description }}</small>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </details>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+.cursor-pointer {
+    cursor: pointer;
+}
+details summary::-webkit-details-marker {
+    display: none;
+}
+details summary::before {
+    content: '▶ ';
+}
+details[open] summary::before {
+    content: '▼ ';
+}
+</style>
+{% endblock %}

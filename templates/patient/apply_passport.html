@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply for Health Passport{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-plus me-2"></i>Apply for Health Passport</h2>
+            <p class="text-muted">Select a schema to apply for a health passport</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Available Schemas</h5>
+                </div>
+                <div class="card-body">
+                    {% if schemas %}
+                    <form method="POST" action="{{ url_for('patient_apply_passport') }}">
+                        <div class="row g-3">
+                            {% for schema in schemas %}
+                            <div class="col-12">
+                                <div class="card border schema-card" data-schema-id="{{ schema.schema_id }}">
+                                    <div class="card-body">
+                                        <div class="form-check">
+                                            <input class="form-check-input schema-radio" type="radio" 
+                                                   name="schema_id" id="schema_{{ schema.schema_id }}"
+                                                   value="{{ schema.schema_id }}" required>
+                                            <label class="form-check-label w-100" for="schema_{{ schema.schema_id }}">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div>
+                                                        <h5 class="mb-1">{{ schema.schema_name }}</h5>
+                                                        <p class="text-muted mb-2">{{ schema.description }}</p>
+                                                        <span class="badge bg-{{ 'warning' if schema.schema_type == 'vaccination' else 'success' if schema.schema_type == 'test_result' else 'primary' if schema.schema_type == 'medical_report' else 'secondary' }}">
+                                                            {{ schema.schema_type | replace('_', ' ') | title }}
+                                                        </span>
+                                                        <span class="badge bg-light text-dark ms-1">
+                                                            v{{ schema.version }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mt-4">
+                            <label for="purpose" class="form-label">Purpose (Optional)</label>
+                            <textarea class="form-control" id="purpose" name="purpose" rows="3"
+                                      placeholder="Why are you applying for this health passport?"></textarea>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Application
+                            </button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-alt fa-4x text-muted mb-3"></i>
+                        <h5>No Schemas Available</h5>
+                        <p class="text-muted">There are no schemas available for application at this time.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- Information Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>How It Works</h6>
+                </div>
+                <div class="card-body">
+                    <ol class="mb-0">
+                        <li class="mb-2">Select a schema type</li>
+                        <li class="mb-2">Submit your application</li>
+                        <li class="mb-2">Hospital staff reviews your records</li>
+                        <li class="mb-2">Your records are verified against the schema</li>
+                        <li class="mb-2">Health passport is issued with a QR code</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- Existing Requests -->
+            {% if existing_requests %}
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="fas fa-history me-2"></i>Your Requests</h6>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for req in existing_requests[-5:] %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <small>{{ req.schema_name }}</small>
+                            <span class="badge bg-{{ 'warning' if req.status == 'pending' else 'success' if req.status == 'approved' else 'danger' }}">
+                                {{ req.status }}
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.schema-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.schema-card:hover {
+    border-color: #0d6efd !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.schema-card:has(input:checked) {
+    border-color: #0d6efd !important;
+    background-color: #f8f9fa;
+    box-shadow: 0 4px 8px rgba(13, 110, 253, 0.2);
+}
+</style>
+{% endblock %}

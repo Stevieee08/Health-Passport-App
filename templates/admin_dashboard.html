@@ -1,0 +1,240 @@
+{% extends 'base.html' %} {% block title %}Admin Dashboard - Hospital
+Blockchain{% endblock %} {% block content %}
+<div class="container py-4">
+  <div class="row mb-4">
+    <div class="col">
+      <h2><i class="fas fa-user-shield me-2"></i>Admin Dashboard</h2>
+      <p class="text-muted">System overview and management</p>
+    </div>
+    <div class="col-auto">
+      {% if connected %}
+      <span class="badge bg-success"
+        ><i class="fas fa-link me-1"></i>Blockchain Connected</span
+      >
+      {% else %}
+      <span class="badge bg-danger"
+        ><i class="fas fa-unlink me-1"></i>Blockchain Disconnected</span
+      >
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary text-white h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="text-white-50">Medical Reports</h6>
+              <h2 class="mb-0">{{ stats.reports }}</h2>
+            </div>
+            <i class="fas fa-file-medical fa-3x opacity-50"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-success text-white h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="text-white-50">Test Results</h6>
+              <h2 class="mb-0">{{ stats.tests }}</h2>
+            </div>
+            <i class="fas fa-vial fa-3x opacity-50"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-warning text-white h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="text-white-50">Vaccinations</h6>
+              <h2 class="mb-0">{{ stats.vaccinations }}</h2>
+            </div>
+            <i class="fas fa-syringe fa-3x opacity-50"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-info text-white h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="text-white-50">General Records</h6>
+              <h2 class="mb-0">{{ stats.general }}</h2>
+            </div>
+            <i class="fas fa-notes-medical fa-3x opacity-50"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Stats -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="card border-primary h-100">
+        <div class="card-body text-center">
+          <i class="fas fa-users fa-3x text-primary mb-3"></i>
+          <h3>{{ total_users }}</h3>
+          <p class="text-muted mb-0">Total Staff Users</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-success h-100">
+        <div class="card-body text-center">
+          <i class="fas fa-user-check fa-3x text-success mb-3"></i>
+          <h3>{{ approved_users }}</h3>
+          <p class="text-muted mb-0">Approved Users</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-warning h-100">
+        <div class="card-body text-center">
+          <i class="fas fa-user-clock fa-3x text-warning mb-3"></i>
+          <h3>{{ pending_users|length }}</h3>
+          <p class="text-muted mb-0">Pending Approvals</p>
+        </div>
+      </div>
+    </div>
+    <!-- Add this after the existing user stats row -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card border-info h-100">
+          <div class="card-body text-center">
+            <i class="fas fa-key fa-3x text-info mb-3"></i>
+            <h3>{{ api_keys_count }}</h3>
+            <p class="text-muted mb-0">Active API Keys</p>
+            <a
+              href="{{ url_for('admin_api_keys') }}"
+              class="btn btn-outline-info btn-sm mt-2"
+            >
+              Manage Keys
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card border-secondary h-100">
+          <div class="card-body text-center">
+            <i class="fas fa-file-alt fa-3x text-secondary mb-3"></i>
+            <h3>
+              {{ stats.reports + stats.tests + stats.vaccinations +
+              stats.general }}
+            </h3>
+            <p class="text-muted mb-0">Total Blockchain Records</p>
+            <a
+              href="{{ url_for('admin_all_records') }}"
+              class="btn btn-outline-secondary btn-sm mt-2"
+            >
+              View Records
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Approvals -->
+  {% if pending_users %}
+  <div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+      <h5 class="mb-0">
+        <i class="fas fa-user-clock me-2"></i>Pending User Approvals
+      </h5>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Employee ID</th>
+              <th>Department</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in pending_users %}
+            <tr>
+              <td>{{ user.full_name }}</td>
+              <td>{{ user.username }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.employee_id }}</td>
+              <td>{{ user.department }}</td>
+              <td>
+                <a
+                  href="{{ url_for('approve_user', user_id=user.id) }}"
+                  class="btn btn-success btn-sm"
+                >
+                  <i class="fas fa-check"></i> Approve
+                </a>
+                <a
+                  href="{{ url_for('reject_user', user_id=user.id) }}"
+                  class="btn btn-danger btn-sm"
+                  onclick="
+                    return confirm(
+                      'Are you sure you want to reject this user?',
+                    );
+                  "
+                >
+                  <i class="fas fa-times"></i> Reject
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Quick Actions -->
+  <div class="card">
+    <div class="card-header bg-white">
+      <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <a
+            href="{{ url_for('admin_users') }}"
+            class="btn btn-outline-primary w-100 py-3"
+          >
+            <i class="fas fa-users-cog fa-2x mb-2 d-block"></i>
+            Manage All Users
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a
+            href="{{ url_for('admin_all_records') }}"
+            class="btn btn-outline-success w-100 py-3"
+          >
+            <i class="fas fa-database fa-2x mb-2 d-block"></i>
+            View All Records
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a
+            href="{{ url_for('dashboard') }}"
+            class="btn btn-outline-info w-100 py-3"
+          >
+            <i class="fas fa-tachometer-alt fa-2x mb-2 d-block"></i>
+            Staff Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

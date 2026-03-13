@@ -1,0 +1,484 @@
+{% extends 'base.html' %} {% block title %}Add Test Results - Hospital
+Blockchain{% endblock %} {% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-12">
+      <div class="card shadow">
+        <div
+          class="card-header bg-success text-white d-flex justify-content-between align-items-center"
+        >
+          <h4 class="mb-0"><i class="fas fa-vial me-2"></i>Add Test Results</h4>
+          <span class="badge bg-light text-dark" id="testCount">1 Test(s)</span>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('add_test') }}" id="testForm">
+            <!-- Patient Information -->
+            <div class="card bg-light mb-4">
+              <div class="card-header">
+                <h6 class="mb-0">
+                  <i class="fas fa-user me-2"></i>Patient Information
+                </h6>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="patient_id" class="form-label"
+                      >Patient ID *</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="patient_id"
+                      name="patient_id"
+                      required
+                      placeholder="e.g., PAT001"
+                    />
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="patient_name" class="form-label"
+                      >Patient Name *</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="patient_name"
+                      name="patient_name"
+                      required
+                      placeholder="Full name"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tests Container -->
+            <div class="card mb-4">
+              <div
+                class="card-header bg-white d-flex justify-content-between align-items-center"
+              >
+                <h6 class="mb-0">
+                  <i class="fas fa-flask me-2"></i>Test Results
+                </h6>
+                <button
+                  type="button"
+                  class="btn btn-success btn-sm"
+                  onclick="addTest()"
+                >
+                  <i class="fas fa-plus me-1"></i>Add Another Test
+                </button>
+              </div>
+              <div class="card-body" id="testsContainer">
+                <!-- First test entry -->
+                <div class="test-entry mb-4" data-test-index="0">
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-2"
+                  >
+                    <h6 class="text-primary mb-0">
+                      <i class="fas fa-vial me-2"></i>Test #1
+                    </h6>
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm remove-test-btn d-none"
+                      onclick="removeTest(this)"
+                    >
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-4 mb-3">
+                      <label class="form-label">Test Name *</label>
+                      <select
+                        class="form-select test-name-select"
+                        name="test_name[]"
+                        required
+                      >
+                        <option value="">Select Test</option>
+                        {% for test in test_names %}
+                        <option value="{{ test }}">{{ test }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                      <label class="form-label">Test Result *</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        name="test_result[]"
+                        required
+                        placeholder="e.g., 120 mg/dL"
+                      />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                      <label class="form-label">Normal Range *</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        name="normal_range[]"
+                        required
+                        placeholder="e.g., 70-100 mg/dL"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-4 mb-3">
+                      <label class="form-label">Severity *</label>
+                      <select class="form-select" name="severity[]" required>
+                        {% for level in severity_levels %}
+                        <option
+                          value="{{ level.value }}"
+                          class="severity-option-{{ level.value }}"
+                          {%
+                          if
+                          level.value=""
+                          ="normal"
+                          %}selected{%
+                          endif
+                          %}
+                        >
+                          {{ level.label }}
+                        </option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-md-8 mb-3">
+                      <label class="form-label">Remarks</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        name="remarks[]"
+                        placeholder="Additional observations or notes..."
+                      />
+                    </div>
+                  </div>
+
+                  <hr class="test-separator" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Add Tests -->
+            <div class="card mb-4">
+              <div class="card-header bg-white">
+                <h6 class="mb-0">
+                  <i class="fas fa-bolt me-2"></i>Quick Add Common Tests
+                </h6>
+              </div>
+              <div class="card-body">
+                <p class="text-muted small">
+                  Click to quickly add common test combinations:
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    onclick="
+                      quickAddTests([
+                        'Complete Blood Count (CBC)',
+                        'Blood Sugar (Fasting)',
+                        'Blood Sugar (PP)',
+                      ])
+                    "
+                  >
+                    <i class="fas fa-plus me-1"></i>Basic Panel
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    onclick="
+                      quickAddTests([
+                        'Lipid Profile',
+                        'Liver Function Test (LFT)',
+                        'Kidney Function Test (KFT)',
+                      ])
+                    "
+                  >
+                    <i class="fas fa-plus me-1"></i>Metabolic Panel
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    onclick="
+                      quickAddTests([
+                        'Thyroid Profile (T3, T4, TSH)',
+                        'Vitamin D',
+                        'Vitamin B12',
+                      ])
+                    "
+                  >
+                    <i class="fas fa-plus me-1"></i>Hormone Panel
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    onclick="quickAddTests(['COVID-19 RT-PCR'])"
+                  >
+                    <i class="fas fa-plus me-1"></i>COVID-19
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    onclick="
+                      quickAddTests([
+                        'Dengue NS1',
+                        'Dengue IgG/IgM',
+                        'Malaria Test',
+                      ])
+                    "
+                  >
+                    <i class="fas fa-plus me-1"></i>Fever Panel
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle me-2"></i>
+              All tests will be permanently stored on the blockchain. Each test
+              will be recorded as a separate transaction.
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success btn-lg">
+                <i class="fas fa-save me-2"></i>Save All Tests to Blockchain
+              </button>
+              <a
+                href="{{ url_for('dashboard') }}"
+                class="btn btn-secondary btn-lg"
+              >
+                <i class="fas fa-times me-2"></i>Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Test Template -->
+<template id="testTemplate">
+  <div class="test-entry mb-4" data-test-index="">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h6 class="text-primary mb-0">
+        <i class="fas fa-vial me-2"></i>Test #<span class="test-number"></span>
+      </h6>
+      <button
+        type="button"
+        class="btn btn-outline-danger btn-sm remove-test-btn"
+        onclick="removeTest(this)"
+      >
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Test Name *</label>
+        <select
+          class="form-select test-name-select"
+          name="test_name[]"
+          required
+        >
+          <option value="">Select Test</option>
+          {% for test in test_names %}
+          <option value="{{ test }}">{{ test }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Test Result *</label>
+        <input
+          type="text"
+          class="form-control"
+          name="test_result[]"
+          required
+          placeholder="e.g., 120 mg/dL"
+        />
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Normal Range *</label>
+        <input
+          type="text"
+          class="form-control"
+          name="normal_range[]"
+          required
+          placeholder="e.g., 70-100 mg/dL"
+        />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Severity *</label>
+        <select class="form-select severity-select" name="severity[]" required>
+          <option value="normal" selected>Normal</option>
+          <option value="need_attention">Need Attention</option>
+          <option value="critical">Critical</option>
+        </select>
+      </div>
+      <div class="col-md-8 mb-3">
+        <label class="form-label">Remarks</label>
+        <input
+          type="text"
+          class="form-control"
+          name="remarks[]"
+          placeholder="Additional observations or notes..."
+        />
+      </div>
+    </div>
+
+    <hr class="test-separator" />
+  </div>
+</template>
+
+<script>
+  let testIndex = 1;
+  const testNames = {{ test_names | tojson }};
+
+  function addTest(preselectedTest = '') {
+      const container = document.getElementById('testsContainer');
+      const template = document.getElementById('testTemplate');
+      const clone = template.content.cloneNode(true);
+
+      const entry = clone.querySelector('.test-entry');
+      entry.dataset.testIndex = testIndex;
+      entry.querySelector('.test-number').textContent = testIndex + 1;
+
+      // If preselected test is provided, set it
+      if (preselectedTest) {
+          const select = entry.querySelector('.test-name-select');
+          const option = Array.from(select.options).find(opt => opt.value === preselectedTest);
+          if (option) {
+              option.selected = true;
+          }
+      }
+
+      container.appendChild(clone);
+      testIndex++;
+      updateTestCount();
+      updateRemoveButtons();
+  }
+
+  function removeTest(btn) {
+      const entry = btn.closest('.test-entry');
+      if (entry) {
+          entry.remove();
+          renumberTests();
+          updateTestCount();
+          updateRemoveButtons();
+      }
+  }
+
+  function renumberTests() {
+      const entries = document.querySelectorAll('.test-entry');
+      entries.forEach((entry, index) => {
+          entry.querySelector('.test-number').textContent = index + 1;
+      });
+  }
+
+  function updateTestCount() {
+      const count = document.querySelectorAll('.test-entry').length;
+      document.getElementById('testCount').textContent = `${count} Test(s)`;
+  }
+
+  function updateRemoveButtons() {
+      const entries = document.querySelectorAll('.test-entry');
+      entries.forEach((entry, index) => {
+          const btn = entry.querySelector('.remove-test-btn');
+          if (entries.length > 1) {
+              btn.classList.remove('d-none');
+          } else {
+              btn.classList.add('d-none');
+          }
+      });
+  }
+
+  function quickAddTests(tests) {
+      tests.forEach(test => {
+          // Check if test already exists
+          const existingSelects = document.querySelectorAll('.test-name-select');
+          const alreadyAdded = Array.from(existingSelects).some(select => select.value === test);
+
+          if (!alreadyAdded) {
+              // Check if first test entry is empty
+              const firstEntry = document.querySelector('.test-entry');
+              const firstSelect = firstEntry.querySelector('.test-name-select');
+
+              if (firstSelect.value === '' && existingSelects.length === 1) {
+                  // Use the first empty entry
+                  firstSelect.value = test;
+              } else {
+                  // Add new test entry
+                  addTest(test);
+              }
+          }
+      });
+  }
+
+  // Form validation
+  document.getElementById('testForm').addEventListener('submit', function(e) {
+      const entries = document.querySelectorAll('.test-entry');
+
+      if (entries.length === 0) {
+          e.preventDefault();
+          alert('Please add at least one test.');
+          return;
+      }
+
+      // Check for empty required fields
+      let isValid = true;
+      entries.forEach(entry => {
+          const testName = entry.querySelector('[name="test_name[]"]').value;
+          const testResult = entry.querySelector('[name="test_result[]"]').value;
+          const normalRange = entry.querySelector('[name="normal_range[]"]').value;
+
+          if (!testName || !testResult || !normalRange) {
+              isValid = false;
+          }
+      });
+
+      if (!isValid) {
+          e.preventDefault();
+          alert('Please fill in all required fields for each test.');
+      }
+  });
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+      updateRemoveButtons();
+  });
+</script>
+
+<style>
+  .test-entry {
+    padding: 15px;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    transition: all 0.3s ease;
+  }
+
+  .test-entry:hover {
+    border-color: #28a745;
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.1);
+  }
+
+  .test-separator {
+    display: none;
+  }
+
+  .severity-select option[value="normal"] {
+    background-color: #d4edda;
+  }
+
+  .severity-select option[value="need_attention"] {
+    background-color: #fff3cd;
+  }
+
+  .severity-select option[value="critical"] {
+    background-color: #f8d7da;
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Hospital Blockchain{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="container">
+        <div class="row justify-content-center align-items-center py-5">
+            <div class="col-md-6">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-success text-white text-center py-4">
+                        <i class="fas fa-user-plus fa-3x mb-2"></i>
+                        <h3 class="mb-0">Staff Registration</h3>
+                        <small>Hospital Blockchain System</small>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="POST" action="{{ url_for('register') }}">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="username" class="form-label">
+                                        <i class="fas fa-user me-1"></i>Username
+                                    </label>
+                                    <input type="text" class="form-control" 
+                                           id="username" name="username" required
+                                           placeholder="Choose a username">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label">
+                                        <i class="fas fa-envelope me-1"></i>Email
+                                    </label>
+                                    <input type="email" class="form-control" 
+                                           id="email" name="email" required
+                                           placeholder="your.email@hospital.com">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="full_name" class="form-label">
+                                    <i class="fas fa-id-card me-1"></i>Full Name
+                                </label>
+                                <input type="text" class="form-control" 
+                                       id="full_name" name="full_name" required
+                                       placeholder="Enter your full name">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="employee_id" class="form-label">
+                                        <i class="fas fa-id-badge me-1"></i>Employee ID
+                                    </label>
+                                    <input type="text" class="form-control" 
+                                           id="employee_id" name="employee_id" required
+                                           placeholder="e.g., EMP001">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="department" class="form-label">
+                                        <i class="fas fa-building me-1"></i>Department
+                                    </label>
+                                    <select class="form-select" id="department" name="department" required>
+                                        <option value="">Select Department</option>
+                                        <option value="Emergency">Emergency</option>
+                                        <option value="Cardiology">Cardiology</option>
+                                        <option value="Neurology">Neurology</option>
+                                        <option value="Pediatrics">Pediatrics</option>
+                                        <option value="Orthopedics">Orthopedics</option>
+                                        <option value="Radiology">Radiology</option>
+                                        <option value="Pathology">Pathology</option>
+                                        <option value="General Medicine">General Medicine</option>
+                                        <option value="Surgery">Surgery</option>
+                                        <option value="ICU">ICU</option>
+                                        <option value="Pharmacy">Pharmacy</option>
+                                        <option value="Administration">Administration</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="password" class="form-label">
+                                        <i class="fas fa-lock me-1"></i>Password
+                                    </label>
+                                    <input type="password" class="form-control" 
+                                           id="password" name="password" required
+                                           placeholder="Create a password">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="confirm_password" class="form-label">
+                                        <i class="fas fa-lock me-1"></i>Confirm Password
+                                    </label>
+                                    <input type="password" class="form-control" 
+                                           id="confirm_password" name="confirm_password" required
+                                           placeholder="Confirm password">
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Your account will need admin approval before you can login.
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-user-plus me-2"></i>Register
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer text-center py-3">
+                        <p class="mb-0">
+                            Already have an account? 
+                            <a href="{{ url_for('login') }}" class="text-success">Login here</a>
+                        </p>
+                        <a href="{{ url_for('landing') }}" class="text-muted">
+                            <small><i class="fas fa-arrow-left me-1"></i>Back to Home</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

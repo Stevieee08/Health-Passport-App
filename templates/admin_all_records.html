@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}All Records - Hospital Blockchain{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-database me-2"></i>All Blockchain Records</h2>
+            <p class="text-muted">Complete overview of all stored records</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Admin Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>{{ reports|length }}</h3>
+                    <small>Medical Reports</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>{{ tests|length }}</h3>
+                    <small>Test Results</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <h3>{{ vaccinations|length }}</h3>
+                    <small>Vaccinations</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>{{ general|length }}</h3>
+                    <small>General Records</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs" id="recordsTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="reports-tab" data-bs-toggle="tab" 
+                    data-bs-target="#reports" type="button">
+                <i class="fas fa-file-medical me-1"></i>Medical Reports ({{ reports|length }})
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="tests-tab" data-bs-toggle="tab" 
+                    data-bs-target="#tests" type="button">
+                <i class="fas fa-vial me-1"></i>Test Results ({{ tests|length }})
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="vaccinations-tab" data-bs-toggle="tab" 
+                    data-bs-target="#vaccinations" type="button">
+                <i class="fas fa-syringe me-1"></i>Vaccinations ({{ vaccinations|length }})
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="general-tab" data-bs-toggle="tab" 
+                    data-bs-target="#general" type="button">
+                <i class="fas fa-notes-medical me-1"></i>General ({{ general|length }})
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="recordsTabContent">
+        <!-- Medical Reports -->
+        <div class="tab-pane fade show active" id="reports">
+            <div class="card border-top-0 rounded-top-0">
+                <div class="card-body">
+                    {% if reports %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Type</th>
+                                    <th>Doctor</th>
+                                    <th>Diagnosis</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in reports %}
+                                <tr>
+                                    <td>{{ r.id }}</td>
+                                    <td>{{ r.patient_id }}</td>
+                                    <td>{{ r.patient_name }}</td>
+                                    <td><span class="badge bg-primary">{{ r.report_type }}</span></td>
+                                    <td>{{ r.doctor_name }}</td>
+                                    <td>{{ r.diagnosis[:30] }}...</td>
+                                    <td><small>{{ r.timestamp }}</small></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted">No medical reports found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Results -->
+        <div class="tab-pane fade" id="tests">
+            <div class="card border-top-0 rounded-top-0">
+                <div class="card-body">
+                    {% if tests %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-success">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Test Name</th>
+                                    <th>Result</th>
+                                    <th>Normal Range</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in tests %}
+                                <tr>
+                                    <td>{{ t.id }}</td>
+                                    <td>{{ t.patient_id }}</td>
+                                    <td>{{ t.patient_name }}</td>
+                                    <td><span class="badge bg-success">{{ t.test_name }}</span></td>
+                                    <td>{{ t.test_result }}</td>
+                                    <td>{{ t.normal_range }}</td>
+                                    <td><small>{{ t.timestamp }}</small></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted">No test results found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Vaccinations -->
+        <div class="tab-pane fade" id="vaccinations">
+            <div class="card border-top-0 rounded-top-0">
+                <div class="card-body">
+                    {% if vaccinations %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-warning">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Vaccine</th>
+                                    <th>Dose</th>
+                                    <th>Batch No.</th>
+                                    <th>Next Due</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for v in vaccinations %}
+                                <tr>
+                                    <td>{{ v.id }}</td>
+                                    <td>{{ v.patient_id }}</td>
+                                    <td>{{ v.patient_name }}</td>
+                                    <td><span class="badge bg-warning text-dark">{{ v.vaccine_name }}</span></td>
+                                    <td>{{ v.dose_number }}</td>
+                                    <td>{{ v.batch_number }}</td>
+                                    <td>{{ v.next_due_date }}</td>
+                                    <td><small>{{ v.timestamp }}</small></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted">No vaccination records found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- General Records -->
+        <div class="tab-pane fade" id="general">
+            <div class="card border-top-0 rounded-top-0">
+                <div class="card-body">
+                    {% if general %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-info">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Record Type</th>
+                                    <th>Details</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for g in general %}
+                                <tr>
+                                    <td>{{ g.id }}</td>
+                                    <td>{{ g.patient_id }}</td>
+                                    <td>{{ g.patient_name }}</td>
+                                    <td><span class="badge bg-info">{{ g.record_type }}</span></td>
+                                    <td>{{ g.record_data[:40] }}...</td>
+                                    <td><small>{{ g.timestamp }}</small></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted">No general records found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

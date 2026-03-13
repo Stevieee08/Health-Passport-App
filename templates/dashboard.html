@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Hospital Blockchain{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-tachometer-alt me-2"></i>Staff Dashboard</h2>
+            <p class="text-muted">Welcome back, {{ current_user.full_name }}!</p>
+        </div>
+        <div class="col-auto">
+            {% if connected %}
+            <span class="badge bg-success"><i class="fas fa-link me-1"></i>Blockchain Connected</span>
+            {% else %}
+            <span class="badge bg-danger"><i class="fas fa-unlink me-1"></i>Blockchain Disconnected</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Medical Reports</h6>
+                            <h2 class="mb-0">{{ stats.reports }}</h2>
+                        </div>
+                        <i class="fas fa-file-medical fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('view_records', type='reports') }}" class="text-white text-decoration-none">
+                        View All <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Test Results</h6>
+                            <h2 class="mb-0">{{ stats.tests }}</h2>
+                        </div>
+                        <i class="fas fa-vial fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('view_records', type='tests') }}" class="text-white text-decoration-none">
+                        View All <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">Vaccinations</h6>
+                            <h2 class="mb-0">{{ stats.vaccinations }}</h2>
+                        </div>
+                        <i class="fas fa-syringe fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('view_records', type='vaccinations') }}" class="text-white text-decoration-none">
+                        View All <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">General Records</h6>
+                            <h2 class="mb-0">{{ stats.general }}</h2>
+                        </div>
+                        <i class="fas fa-notes-medical fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ url_for('view_records', type='general') }}" class="text-white text-decoration-none">
+                        View All <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{{ url_for('add_report') }}" class="btn btn-outline-primary w-100 py-4">
+                                <i class="fas fa-file-medical fa-2x mb-2 d-block"></i>
+                                Add Medical Report
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('add_test') }}" class="btn btn-outline-success w-100 py-4">
+                                <i class="fas fa-vial fa-2x mb-2 d-block"></i>
+                                Add Test Result
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('add_vaccination') }}" class="btn btn-outline-warning w-100 py-4">
+                                <i class="fas fa-syringe fa-2x mb-2 d-block"></i>
+                                Add Vaccination
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('add_general') }}" class="btn btn-outline-info w-100 py-4">
+                                <i class="fas fa-notes-medical fa-2x mb-2 d-block"></i>
+                                Add General Record
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Info Card -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-user-circle me-2"></i>Your Profile</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Name:</strong></td>
+                            <td>{{ current_user.full_name }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Employee ID:</strong></td>
+                            <td>{{ current_user.employee_id }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Department:</strong></td>
+                            <td>{{ current_user.department }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Email:</strong></td>
+                            <td>{{ current_user.email }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>System Info</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Blockchain Status:</strong></td>
+                            <td>
+                                {% if connected %}
+                                <span class="badge bg-success">Connected</span>
+                                {% else %}
+                                <span class="badge bg-danger">Disconnected</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Network:</strong></td>
+                            <td>Ganache (Local)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total Records:</strong></td>
+                            <td>{{ stats.reports + stats.tests + stats.vaccinations + stats.general }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
